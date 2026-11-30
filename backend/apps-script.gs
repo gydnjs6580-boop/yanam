@@ -72,17 +72,18 @@ function doPost(e) {
       const vKey = "vsms_" + s(d.vid, 20), vCnt = +(cache.get(vKey) || 0); // 같은 브라우저는 6시간에 3번
       if (d.vid && vCnt >= 3) return out({ ok: false, error: "인증 요청이 너무 많아요. 잠시 후 다시 시도해 주세요." });
       cache.put(cntKey, String(cnt + 1), 600); if (d.vid) cache.put(vKey, String(vCnt + 1), 21600);
-      const code = TEST() ? "000000" : String(Math.floor(100000 + Math.random() * 900000));
-      cache.put("code_" + p, code, 300);
-      // 주언규식: 이미 신청한 번호면 "이미 등록된 회원입니다" 안내(인증하면 같은 내 페이지를 다시 줌)
+      // 주언규식(11/30 효원 "빼"): 이미 신청한 번호면 인증번호도 보내지 않고 "이미 등록된 회원입니다"에서 막음
       const lsh = LEADS(), llast = lsh.getLastRow();
       const dup = llast > 1 && lsh.getRange(2, 3, llast - 1, 1).getValues().some(r => String(r[0]).replace(/'/g, "") === p);
+      if (dup) return out({ ok: false, dup: true, error: "이미 등록된 회원입니다." });
+      const code = TEST() ? "000000" : String(Math.floor(100000 + Math.random() * 900000));
+      cache.put("code_" + p, code, 300);
       if (!TEST()) {
         const r = solapi_({ to: p, from: prop("SMS_FROM"), text: "[야심한 남자] 인증번호 " + code + " (5분 안에 입력해 주세요)" });
-        if (r.quota) return out({ ok: false, skip: true, dup }); // 오늘 상한 도달 → 인증 없이 신청만
-        if (!r.ok) return out({ ok: false, skip: true, dup }); // 솔라피 한도·장애로 실패해도 신청은 막지 않음(인증 없이 신청만)
+        if (r.quota) return out({ ok: false, skip: true }); // 오늘 상한 도달 → 인증 없이 신청만
+        if (!r.ok) return out({ ok: false, skip: true }); // 솔라피 한도·장애로 실패해도 신청은 막지 않음(인증 없이 신청만)
       }
-      return out({ ok: true, dup });
+      return out({ ok: true });
     }
 
     case "verifyCode": {
@@ -133,6 +134,7 @@ function doPost(e) {
         const rows = last > 1 ? sh.getRange(2, 1, last - 1, 10).getValues() : [];
         const hit = rows.find(r => (phone && String(r[2]).replace(/'/g, "") === phone) || (email && String(r[3]) === email));
         const dup = !!hit;
+        if (dup && phone && !d.quiz) return out({ ok: false, dup: true, error: "이미 등록된 회원입니다." }); // 무료 랜딩 중복 신청은 막음(주언규식)
         const id = hit && hit[9] && (d.token || !phone) ? String(hit[9]) : Utilities.getUuid().slice(0, 12); // 인증 안 된 번호로 남의 전용 페이지를 받아 가지 못하게
         let result = "중복(재발송 안 함)";
         const res = [];
