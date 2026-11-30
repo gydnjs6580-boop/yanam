@@ -264,6 +264,16 @@
   .vtm .go{display:block;width:100%;height:52px;border:0;border-radius:6px;background:#323232;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
   .vtm .go:disabled{background:#9a9a9a;cursor:default}
   #s3{padding:8px 24px calc(20px + env(safe-area-inset-bottom))}
+  #termsPage{position:fixed;inset:0;z-index:9999;background:#fff;overflow-y:auto;padding:0 20px 40px}
+  #termsPage[hidden]{display:none}
+  #termsPage .tpbar{position:sticky;top:0;background:#fff;display:flex;justify-content:flex-end;padding:12px 0}
+  #termsPage .tpbar button{border:0;background:none;font-size:28px;line-height:1;color:#191f28;cursor:pointer;padding:4px 6px}
+  #termsPage h2{font-size:26px;font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:24px 0 20px;padding-bottom:22px;border-bottom:1.5px solid #191f28;word-break:keep-all}
+  #termsPage table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6;color:#333}
+  #termsPage th{background:#e9e9e9;font-weight:700;padding:12px 8px;border:1px solid #dfe3e8}
+  #termsPage td{padding:12px 10px;border:1px solid #dfe3e8;vertical-align:middle}
+  #termsPage td:first-child{text-align:center;white-space:nowrap;width:26%}
+  #termsPage p{font-size:15px;line-height:1.65;color:#333;margin-top:14px}
 </style>
 </head>
 <body>
@@ -325,9 +335,9 @@
           <div class="agh" id="agAllRow" role="checkbox" aria-checked="false" tabindex="0"><span class="chk" id="agAllChk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 정보 수신 동의</span><button type="button" class="tg2" id="agTg" aria-label="마케팅 정보 수신 동의 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
           <div class="subs">
             <div class="sub" data-ag="0"><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 활용을 위한 개인정보 수집·이용 동의</span><button type="button" class="vw" data-t="t1">보기</button></div>
-            <div class="terms" id="t1">수집 항목: 이름, 휴대전화 번호<br>이용 목적: 무료 E-BOOK 제공(문자·카카오톡), 신청 확인<br>보유 기간: 목적 달성 또는 동의 철회 시 지체 없이 파기(최대 2년)<br>동의를 거부할 수 있으나, 거부 시 E-BOOK을 받을 수 없습니다.</div>
-            <div class="sub" data-ag="1"><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 수신 동의(문자, 카카오톡)</span><button type="button" class="vw" data-t="t2">보기</button></div>
-            <div class="terms" id="t2">수집 항목: 이름, 휴대전화 번호<br>이용 목적: 신규 콘텐츠·강의·프로그램·할인 안내(카카오톡·문자)<br>보유 기간: 동의일로부터 2년 또는 동의 철회 시까지<br>귀하는 동의를 거부할 권리가 있습니다. 다만, 동의를 거부하실 경우 무료 E-BOOK 및 관련 정보를 제공받을 수 없습니다. 받은 뒤에는 언제든 수신 거부할 수 있습니다.</div>
+            <div class="terms" id="t1" data-title="마케팅 활용을 위한 개인정보 수집·이용 동의"><table><tr><th>구분</th><th>내용</th></tr><tr><td>이용목적</td><td>무료 E-BOOK 제공, 콘텐츠·강의·이벤트·할인·신규 서비스 등 광고성 정보의 제공을 위한 개인정보 이용</td></tr><tr><td>수집항목</td><td>이름, 휴대전화번호</td></tr><tr><td>보유기간</td><td>동의일로부터 2년 또는 동의철회 시까지(단, 관련 법령에서 별도로 정한 경우에는 그에 따름)</td></tr></table><p>* 귀하는 동의를 거부할 권리가 있습니다. 다만, 동의를 거부하실 경우 광고성 정보 및 무료 E-BOOK을 제공받을 수 없습니다.</p></div>
+            <div class="sub" data-ag="1"><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">광고성 정보 수신 동의(문자, 카카오톡)</span><button type="button" class="vw" data-t="t2">보기</button></div>
+            <div class="terms" id="t2" data-title="광고성 정보 수신 동의(문자, 카카오톡)"><table><tr><th>구분</th><th>내용</th></tr><tr><td>이용목적</td><td>문자 및 카카오톡을 통한 콘텐츠, 강의, 이벤트, 혜택 및 할인 등 광고성 정보의 안내</td></tr><tr><td>수집항목</td><td>이름, 휴대전화번호</td></tr><tr><td>보유기간</td><td>동의일로부터 2년 또는 동의철회 시까지(단, 관련 법령에서 별도로 정한 경우에는 그에 따름)</td></tr></table><p>* 귀하는 동의를 거부할 권리가 있습니다. 다만, 동의를 거부하실 경우 광고성 정보 및 무료 E-BOOK을 제공받을 수 없습니다. 받은 뒤에는 언제든 수신 거부할 수 있습니다.</p></div>
           </div>
         </div>
       </div>
@@ -407,7 +417,9 @@ $("agAllRow").onclick = e => { if (e.target.closest("#agTg")) return; const v = 
 $("agAllRow").onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("agAllRow").click(); } };
 $("agTg").onclick = e => { e.stopPropagation(); $("agr").classList.toggle("open"); };
 document.querySelectorAll(".sub").forEach(s => s.onclick = e => { if (e.target.closest(".vw")) return; const i = +s.dataset.ag; agState[i] = !agState[i]; paintAg(); });
-document.querySelectorAll(".vw").forEach(b => b.onclick = e => { e.stopPropagation(); const t = $(b.dataset.t); t.style.display = t.style.display === "block" ? "none" : "block"; });
+document.querySelectorAll(".vw").forEach(b => b.onclick = e => { e.stopPropagation(); const t = $(b.dataset.t); // 주언규식: 약관 전체 화면(제목 + 구분/내용 표)
+  $("tpTitle").textContent = t.dataset.title; $("tpBody").innerHTML = t.innerHTML; $("termsPage").hidden = false; $("termsPage").scrollTop = 0; });
+document.addEventListener("click", e => { if (e.target.closest("#tpClose")) $("termsPage").hidden = true; });
 
 /* 이름·번호 */
 $("name").addEventListener("input", () => { hint(""); refresh1(); });
@@ -544,5 +556,6 @@ paintAg();
 })();
 </script>
 <script src="demo/sim.js"></script>
+<div id="termsPage" hidden role="dialog" aria-modal="true"><div class="tpbar"><button type="button" id="tpClose" aria-label="닫기">✕</button></div><h2 id="tpTitle"></h2><div id="tpBody"></div></div>
 </body>
 </html>
