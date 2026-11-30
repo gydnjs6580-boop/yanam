@@ -331,7 +331,6 @@
           </div>
         </div>
       </div>
-      <div class="dots" aria-hidden="true"><i class="on" id="d1"></i><b></b><i id="d2"></i><b></b><i id="d3"></i></div>
       <button class="go" id="submit1" data-c="submit" disabled>E-BOOK 받아보기</button>
     </div>
 
@@ -384,7 +383,7 @@ const hint = (t, ok) => { const el = $("hint1"); el.textContent = t; el.classNam
 const phoneVal = () => $("phone").value.replace(/[^0-9]/g, "");
 const phoneOk = () => /^01[016789]\d{7,8}$/.test(phoneVal());
 const agreed = () => agState.every(Boolean);
-function dots() { const n = (SMS_VERIFY ? token : phoneOk()) ? (agreed() && $("name").value.trim() ? 3 : 2) : 1; ["d1","d2","d3"].forEach((id, i) => $(id).classList.toggle("on", i < n)); }
+function dots() {}
 function refresh1() {
   if (!$("sendCode").classList.contains("busy")) $("sendCode").disabled = !phoneOk() || !!token;
   $("checkCode").disabled = $("code").value.length !== 6 || verifying;
