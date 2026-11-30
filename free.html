@@ -411,14 +411,16 @@ document.querySelectorAll(".vw").forEach(b => b.onclick = e => { e.stopPropagati
 
 /* 이름·번호 */
 $("name").addEventListener("input", () => { hint(""); refresh1(); });
+["focus", "click"].forEach(ev => $("phone").addEventListener(ev, () => { const el = $("phone"); setTimeout(() => { if (el.selectionStart < 3) el.setSelectionRange(Math.max(3, el.value.length), Math.max(3, el.value.length)); }, 0); }));
 $("phone").addEventListener("input", () => {
-  const el = $("phone"); const d = el.value.replace(/[^0-9]/g, "").slice(0, 11);
+  const el = $("phone"); let d = el.value.replace(/[^0-9]/g, "");
+  d = "010" + (d.startsWith("010") ? d.slice(3) : d).slice(0, 8); // 010 고정(지울 수 없음)
   if (el.value !== d) el.value = d;
   if (token) { token = null; $("codeBox").hidden = true; }
   if (isDup) { isDup = false; $("submit1").textContent = DEF_SUBMIT; }
   hint(""); refresh1();
 });
-$("phone").addEventListener("keydown", e => { if (e.key === "Enter" && !$("sendCode").disabled) $("sendCode").click(); });
+$("phone").addEventListener("keydown", e => { const el = $("phone"); if ((e.key === "Backspace" && el.selectionStart <= 3 && el.selectionEnd <= 3) || (e.key === "Delete" && el.selectionStart < 3)) { e.preventDefault(); return; } if (e.key === "Enter" && !$("sendCode").disabled) $("sendCode").click(); });
 
 /* 인증번호 받기 */
 $("sendCode").onclick = async () => {
