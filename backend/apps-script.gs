@@ -248,11 +248,13 @@ function solapi_(message, buyer) {
     .map(b => ("0" + (b & 0xff).toString(16)).slice(-2)).join("");
   // 솔라피는 고정 IP에서 온 요청만 받으므로 AWS 중계 서버(SMS_RELAY, 예: https://1.2.3.4)를 거친다. 키는 중계 서버에 두지 않음
   const relay = prop("SMS_RELAY").replace(/\/$/, "");
+  const rc = CacheService.getScriptCache();
+  if (relay && rc.get("relay_down")) return { ok: false, error: "relay down (cached)" }; // 중계 서버가 죽었으면 10분 동안 50초씩 기다리지 않고 바로 건너뜀
   let res; try { res = UrlFetchApp.fetch((relay || "https://api.solapi.com") + "/messages/v4/send", {
     method: "post", contentType: "application/json", muteHttpExceptions: true,
     headers: { Authorization: "HMAC-SHA256 apiKey=" + prop("SOLAPI_KEY") + ", date=" + date + ", salt=" + salt + ", signature=" + sig },
     payload: JSON.stringify({ message }),
-  }); } catch (err) { return { ok: false, error: String(err).slice(0, 150) }; }
+  }); } catch (err) { if (relay) rc.put("relay_down", "1", 600); return { ok: false, error: String(err).slice(0, 150) }; }
   const code = res.getResponseCode();
   return code < 300 ? { ok: true } : { ok: false, error: code + " " + res.getContentText().slice(0, 150) };
 }
