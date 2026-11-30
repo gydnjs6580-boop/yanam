@@ -78,6 +78,19 @@
   .faq p{color:var(--sub);font-size:15px;padding:0 0 14px}
   .small{color:var(--sub);font-size:13.5px;margin-top:8px}
 
+
+  /* 표지 목업 + 신뢰 */
+  .cover-row{display:flex;gap:18px;align-items:center;margin:4px 0 26px}
+  .cover{flex:none;width:112px;height:156px;border-radius:4px 10px 10px 4px;background:linear-gradient(135deg,#1c1f26,#0b0c10);color:#fff;padding:14px 11px;display:flex;flex-direction:column;box-shadow:0 10px 24px rgba(0,0,0,.22),inset 4px 0 0 rgba(255,255,255,.08)}
+  .cover .cb{font-size:9px;font-weight:700;color:#e6b85c;letter-spacing:.02em}
+  .cover .cp{font-size:8px;color:#8b95a1;margin-top:2px}
+  .cover .ct{margin-top:auto;font-size:14px;font-weight:800;line-height:1.3;letter-spacing:-.03em}
+  .cover .cf{margin-top:10px;font-size:7.5px;color:#8b95a1}
+  .facts{list-style:none;flex:1;min-width:0}
+  .facts li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+  .facts li:last-child{border-bottom:0}
+  .facts li b{color:var(--text);font-weight:700}
+  .sec-cap{color:var(--sub);font-size:14px;margin:-4px 0 6px}
   .note{color:var(--sub);font-size:13.5px;margin-top:32px;line-height:1.6}
   .biz{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:#8b95a1;line-height:1.75}
   .biz a{color:#8b95a1}
@@ -166,7 +179,7 @@
 </style>
 </head>
 <body>
-<div class="top"><img src="https://yt3.ggpht.com/pw5Seg4uBVsknZyVGKemULMm8S301eGLrpT6KOLolBIXeyqCNDEjFWmGWuGCs2Ogjbjbth6roQ=s120-c-k-c0x00ffffff-no-rj" alt=""><b>야심한 남자</b></div>
+<div class="top"><img onerror="this.style.display='none'" src="https://yt3.ggpht.com/pw5Seg4uBVsknZyVGKemULMm8S301eGLrpT6KOLolBIXeyqCNDEjFWmGWuGCs2Ogjbjbth6roQ=s120-c-k-c0x00ffffff-no-rj" alt=""><b>야심한 남자</b></div>
 
 <div class="wrap">
   <!-- [문구 근거] 패스트트랙 1부 맥락 파일(alexhacker/yanam_context) 원문·개념. 목차는 무료 E-BOOK 원고(11-26 효원님 전달) 그대로 -->
@@ -176,6 +189,16 @@
     <p class="sub"><b>24살까지 모태솔로였던 Flash(이원준)</b>가 찾은 답, 무료 E-BOOK 한 권으로 먼저 보세요</p>
   </section>
 
+  <div class="cover-row">
+    <div class="cover" aria-hidden="true"><span class="cb">야심한 남자</span><span class="cp">PART 1 · 연애</span><span class="ct">나는 나고,<br>여자는 따라오는<br>것이다.</span><span class="cf">2026년 개정판</span></div>
+    <ul class="facts">
+      <li>가격 <b>무료</b></li>
+      <li>분량 <b>6개 장 전체</b></li>
+      <li>받는 방법 <b>신청 즉시 웹으로</b></li>
+      <li>쓴 사람 <b>Flash(이원준)</b></li>
+    </ul>
+  </div>
+
   <div class="ba">
     <div class="before">
       <span class="tag">Before</span>
@@ -184,7 +207,7 @@
     <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div class="after">
       <span class="tag">After</span>
-      <p class="big">첫 에프터를 다음 약속으로 잇는 순서</p>
+      <p class="big">첫 애프터를 다음 약속으로 잇는 순서</p>
       <p class="asub">멘트를 외우는 대신, 내 기준과 행동을 바꿉니다</p>
     </div>
   </div>
@@ -197,25 +220,26 @@
     <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f2f4f6"/><path d="m7.5 12.3 3 3 6-6.3" stroke="#191f28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>멘트를 외워 갔는데 오히려 더 어색해졌다</li>
   </ul>
 
+  <h2 class="sec">E-BOOK에 담긴 6개 장</h2>
+  <p class="sec-cap">《나는 나고, 여자는 따라오는 것이다.》 PART 1 연애 · 2026년 개정판</p>
+  <ol class="toc">
+    <li><span class="n">01</span><div><b>유튜브만 몇 년째 보고 있는 당신에게</b></div></li>
+    <li><span class="n">02</span><div><b>여자 앞에서 새로운 사람이 되지 말라.</b></div></li>
+    <li><span class="n">03</span><div><b>나는 나고, 여자는 따라오는 것이다.</b></div></li>
+    <li><span class="n">04</span><div><b>실제 무엇이 바뀌었는가?</b><span>CASE 1. 여자에게 거절당하는 것이 두려웠던 남자의 5개월<br>CASE 2. 택시조차 잡지 못했던 남자<br>CASE 3. 자신의 목소리를 듣고 다른 사람인 줄 알았던 남자<br>CASE 4. 회색분자 인간</span></div></li>
+    <li><span class="n">05</span><div><b>여자에 대한 이야기.</b><span>ⓐ 좆같은 곳에서 승부하지 마라.<br>ⓑ 여자에게 당신을 좋아할 이유를 줘라.<br>ⓒ 첫 만남. 1시간. 그거면 된다.<br>ⓓ 당신도 여자를 선택하는 사람이다.</span></div></li>
+    <li><span class="n">06</span><div><b>끌려갈 것인가? 리드할 것인가?</b></div></li>
+  </ol>
+  <p class="small">신청 즉시 한 권 전체를 열어드립니다.</p>
+
   <a class="row-link" href="check.html?src=free_alt" data-track="to_check"><div><small>뭐부터 봐야 할지 모르겠다면?</small><b>1분 연애 진단 먼저 하기</b></div><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 
   <details class="more">
-    <summary><span>E-BOOK 목차·자주 묻는 질문 자세히 보기</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <summary><span>자주 묻는 질문·책 속 문장 보기</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
     <div class="in-more">
       <p class="qt">"공감 잘해주는 사람은 그녀의 동성 친구다.<br>당신은 남자다."<small>패스트트랙 1부 중</small></p>
       <p class="qt">"가장 나를 미치게 하는 것은<br>내가 무엇을 잘못하고 있는지 전혀 모르는 것"<small>패스트트랙 1부 중</small></p>
 
-      <h4>무료 E-BOOK 목차</h4>
-      <p class="cap">《나는 나고, 여자는 따라오는 것이다.》 PART 1 연애 · 2026년 개정판</p>
-      <ol class="toc">
-        <li><span class="n">01</span><div><b>유튜브만 몇 년째 보고 있는 당신에게</b></div></li>
-        <li><span class="n">02</span><div><b>여자 앞에서 새로운 사람이 되지 말라.</b></div></li>
-        <li><span class="n">03</span><div><b>나는 나고, 여자는 따라오는 것이다.</b></div></li>
-        <li><span class="n">04</span><div><b>실제 무엇이 바뀌었는가?</b><span>CASE 1. 여자에게 거절당하는 것이 두려웠던 남자의 5개월<br>CASE 2. 택시조차 잡지 못했던 남자<br>CASE 3. 자신의 목소리를 듣고 다른 사람인 줄 알았던 남자<br>CASE 4. 회색분자 인간</span></div></li>
-        <li><span class="n">05</span><div><b>여자에 대한 이야기.</b><span>ⓐ 좆같은 곳에서 승부하지 마라.<br>ⓑ 여자에게 당신을 좋아할 이유를 줘라.<br>ⓒ 첫 만남. 1시간. 그거면 된다.<br>ⓓ 당신도 여자를 선택하는 사람이다.</span></div></li>
-        <li><span class="n">06</span><div><b>끌려갈 것인가? 리드할 것인가?</b></div></li>
-      </ol>
-      <p class="small">신청 즉시 한 권 전체를 열어드립니다.</p>
 
       <h4>또 픽업 장사 아니냐고요?</h4>
       <div class="faq">
