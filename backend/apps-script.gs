@@ -74,12 +74,15 @@ function doPost(e) {
       cache.put(cntKey, String(cnt + 1), 600); if (d.vid) cache.put(vKey, String(vCnt + 1), 21600);
       const code = TEST() ? "000000" : String(Math.floor(100000 + Math.random() * 900000));
       cache.put("code_" + p, code, 300);
+      // 주언규식: 이미 신청한 번호면 "이미 등록된 회원입니다" 안내(인증하면 같은 내 페이지를 다시 줌)
+      const lsh = LEADS(), llast = lsh.getLastRow();
+      const dup = llast > 1 && lsh.getRange(2, 3, llast - 1, 1).getValues().some(r => String(r[0]).replace(/'/g, "") === p);
       if (!TEST()) {
         const r = solapi_({ to: p, from: prop("SMS_FROM"), text: "[야심한 남자] 인증번호 " + code + " (5분 안에 입력해 주세요)" });
-        if (r.quota) return out({ ok: false, skip: true }); // 오늘 상한 도달 → 인증 없이 신청만
-        if (!r.ok) return out({ ok: false, skip: true }); // 솔라피 한도·장애로 실패해도 신청은 막지 않음(인증 없이 신청만)
+        if (r.quota) return out({ ok: false, skip: true, dup }); // 오늘 상한 도달 → 인증 없이 신청만
+        if (!r.ok) return out({ ok: false, skip: true, dup }); // 솔라피 한도·장애로 실패해도 신청은 막지 않음(인증 없이 신청만)
       }
-      return out({ ok: true });
+      return out({ ok: true, dup });
     }
 
     case "verifyCode": {

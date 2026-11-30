@@ -378,7 +378,7 @@ track("view", "free_landing");
 document.querySelectorAll("a[data-track]").forEach(a => a.addEventListener("click", () => track("click", a.dataset.track)));
 
 /* ===== 신청 창 (주언규 viewtrap 방식: 이름·번호·인증·동의를 한 화면에서) ===== */
-let token = null, timerId = null, verifying = false;
+let token = null, timerId = null, verifying = false, isDup = false;
 const agState = [false, false];
 const hint = (t, ok) => { const el = $("hint1"); el.textContent = t; el.className = "msg " + (t ? (ok ? "ok" : "err") : ""); };
 const phoneVal = () => $("phone").value.replace(/[^0-9]/g, "");
@@ -416,6 +416,7 @@ $("phone").addEventListener("input", () => {
   const el = $("phone"); const d = el.value.replace(/[^0-9]/g, "").slice(0, 11);
   if (el.value !== d) el.value = d;
   if (token) { token = null; $("codeBox").hidden = true; }
+  if (isDup) { isDup = false; $("submit1").textContent = "E-BOOK 받아보기"; }
   hint(""); refresh1();
 });
 $("phone").addEventListener("keydown", e => { if (e.key === "Enter" && !$("sendCode").disabled) $("sendCode").click(); });
@@ -427,10 +428,12 @@ $("sendCode").onclick = async () => {
   const b = $("sendCode"); b.disabled = true; b.classList.add("busy"); b.textContent = "발송 중";
   const r = await api({ kind: "sendCode", phone: phoneVal() }).catch(() => ({ ok: false, error: "잠시 후 다시 시도해 주세요." }));
   b.classList.remove("busy"); b.textContent = "재전송";
-  if (r.skip) { SMS_VERIFY = false; hint("번호가 확인됐어요.", true); return refresh1(); }
+  isDup = !!r.dup; $("submit1").textContent = isDup ? "내 E-BOOK 다시 받기" : "E-BOOK 받아보기";
+  if (r.skip) { SMS_VERIFY = false; hint(r.dup ? "이미 등록된 회원입니다." : "번호가 확인됐어요.", !r.dup); return refresh1(); }
   if (!r.ok) { b.textContent = "인증"; refresh1(); return hint(r.error || "발송 실패"); }
   $("codeBox").hidden = false; $("code").value = ""; $("code").focus();
-  hint(ENDPOINT ? "인증번호를 문자로 보냈어요." : "테스트 모드: 인증번호 000000", true);
+  if (r.dup) hint("이미 등록된 회원입니다. 인증하면 내 E-BOOK 링크를 다시 보내드려요.");
+  else hint(ENDPOINT ? "인증번호를 문자로 보냈어요." : "테스트 모드: 인증번호 000000", true);
   let left = 300; clearInterval(timerId);
   const tick = () => { $("timer").textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0"); if (left-- <= 0) { clearInterval(timerId); $("timer").textContent = "만료"; } };
   tick(); timerId = setInterval(tick, 1000); refresh1();
@@ -450,7 +453,7 @@ $("checkCode").onclick = async () => {
   if (!r.ok) { refresh1(); hint(r.error || "인증번호가 맞지 않습니다."); $("code").select(); return; }
   token = r.token; clearInterval(timerId); $("timer").textContent = "";
   $("codeBox").hidden = true; $("sendCode").textContent = "완료";
-  hint("휴대전화 인증이 완료됐어요.", true); refresh1();
+  hint(isDup ? "인증 완료. 아래 버튼을 누르면 내 E-BOOK을 다시 보내드려요." : "휴대전화 인증이 완료됐어요.", true); refresh1();
 };
 
 /* E-BOOK 받아보기 */
@@ -459,7 +462,7 @@ $("submit1").onclick = async () => {
   if (!agreed()) return hint("마케팅 정보 수신 동의에 체크해 주세요.");
   const b = $("submit1"); b.disabled = true; b.classList.add("busy"); b.textContent = "보내는 중…";
   const r = await api({ kind: "lead", name: $("name").value.trim(), phone: phoneVal(), email: "", token: SMS_VERIFY ? token : undefined, agreePrivacy: true, agreeMarketing: true }).catch(() => ({ ok: false }));
-  if (!r.ok) { b.classList.remove("busy"); b.textContent = "E-BOOK 받아보기"; refresh1(); return hint(r.error || "잠시 후 다시 시도해 주세요."); }
+  if (!r.ok) { b.classList.remove("busy"); b.textContent = isDup ? "내 E-BOOK 다시 받기" : "E-BOOK 받아보기"; refresh1(); return hint(r.error || "잠시 후 다시 시도해 주세요."); }
   track("submit", "free_ebook");
   if (r.token) token = r.token;
   $("pdfBtn2").href = r.my || r.pdf || "#";
