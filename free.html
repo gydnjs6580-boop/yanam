@@ -316,7 +316,7 @@
         <label class="lb" for="name">이름</label>
         <input class="ip" id="name" maxlength="20" autocomplete="name" placeholder="읽으실 분의 이름">
         <label class="lb lb2" for="phone">휴대전화 번호</label>
-        <div class="row"><input class="ip" id="phone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" value="010" placeholder="안내 받을 번호 (-제외)"><button type="button" class="sm" id="sendCode" disabled>인증</button></div>
+        <div class="row"><input class="ip" id="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" value="010" placeholder="010-1234-5678"><button type="button" class="sm" id="sendCode" disabled>인증</button></div>
         <div id="codeBox" hidden>
           <div class="row" style="margin-top:8px"><div class="codewrap"><input class="ip" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="인증번호 6자리"><span class="tm" id="timer"></span></div><button type="button" class="sm" id="checkCode" disabled>확인</button></div>
         </div>
@@ -411,16 +411,16 @@ document.querySelectorAll(".vw").forEach(b => b.onclick = e => { e.stopPropagati
 
 /* 이름·번호 */
 $("name").addEventListener("input", () => { hint(""); refresh1(); });
-["focus", "click"].forEach(ev => $("phone").addEventListener(ev, () => { const el = $("phone"); setTimeout(() => { if (el.selectionStart < 3) el.setSelectionRange(Math.max(3, el.value.length), Math.max(3, el.value.length)); }, 0); }));
 $("phone").addEventListener("input", () => {
   const el = $("phone"); let d = el.value.replace(/[^0-9]/g, "");
-  d = "010" + (d.startsWith("010") ? d.slice(3) : d).slice(0, 8); // 010 고정(지울 수 없음)
-  if (el.value !== d) el.value = d;
+  d = d.slice(0, 11); // 토스식: 숫자만 치면 하이픈 자동(010-1234-5678)
+  const f = d.length <= 3 ? d : d.length <= 7 ? d.slice(0, 3) + "-" + d.slice(3) : d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  if (el.value !== f) { const end = el.selectionStart >= el.value.length; el.value = f; if (end) el.setSelectionRange(f.length, f.length); }
   if (token) { token = null; $("codeBox").hidden = true; }
   if (isDup) { isDup = false; $("submit1").textContent = DEF_SUBMIT; }
   hint(""); refresh1();
 });
-$("phone").addEventListener("keydown", e => { const el = $("phone"); if ((e.key === "Backspace" && el.selectionStart <= 3 && el.selectionEnd <= 3) || (e.key === "Delete" && el.selectionStart < 3)) { e.preventDefault(); return; } if (e.key === "Enter" && !$("sendCode").disabled) $("sendCode").click(); });
+$("phone").addEventListener("keydown", e => { if (e.key === "Enter" && !$("sendCode").disabled) $("sendCode").click(); });
 
 /* 인증번호 받기 */
 $("sendCode").onclick = async () => {
