@@ -38,8 +38,23 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *a):  # 전화번호·내용은 남기지 않음
         print(time.strftime("%F %T"), self.command, self.path, flush=True)
 
-srv = http.server.ThreadingHTTPServer(("0.0.0.0", 443), H)
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 ctx.load_cert_chain("/opt/relay/cert.pem", "/opt/relay/key.pem")
-srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
-srv.serve_forever()
+H.timeout = 20  # 요청 읽기가 멈춘 연결은 20초 뒤 끊기
+
+class S(http.server.ThreadingHTTPServer):
+    """TLS 핸드셰이크를 연결마다 별도 스레드에서 한다.
+    (11/30 장애 원인: 듣는 소켓 자체를 ssl로 감싸면 accept() 안에서 핸드셰이크를 해서,
+    핸드셰이크를 끝내지 않는 연결 하나(스캐너 등)가 서버 전체를 멈춤 → 모든 요청 타임아웃)"""
+    daemon_threads = True
+    def finish_request(self, request, client_address):
+        request.settimeout(15)
+        try:
+            request = ctx.wrap_socket(request, server_side=True)
+        except Exception:
+            try: request.close()
+            except Exception: pass
+            return
+        self.RequestHandlerClass(request, client_address, self)
+
+S(("0.0.0.0", 443), H).serve_forever()
