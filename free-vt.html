@@ -236,7 +236,7 @@
 
 <main class="vt">
   <h1>모두가 "괜찮은 사람"이라는데<br>왜 나는 <em>친구 이상</em>이 안 될까</h1>
-  <p class="hl"><span>24살까지 모태솔로였던 Flash가 찾은 답,</span><br><span>무료 E-BOOK 한 권 전체를</span><br><span>먼저 읽어보세요</span></p>
+  <p class="hl"><span>24살까지 모태솔로였던 Flash가 찾은 답,</span><br><span>무료 E-BOOK 5회차를</span><br><span>먼저 읽어보세요</span></p>
 
   <div class="vt-before">
     <i>Before</i>
@@ -272,7 +272,7 @@
   </div>
 </footer>
 
-<div class="cta"><button class="btn vt-btn" id="openBtn" data-track="cta_open"><b>먼저 보시고 마음에 들면 꼭 사주세요.</b><span>*무료 E-BOOK 한 권 전체를 먼저 드립니다.</span></button></div>
+<div class="cta"><button class="btn vt-btn" id="openBtn" data-track="cta_open"><b>먼저 보시고 마음에 들면 꼭 사주세요.</b><span>*무료 E-BOOK 5회차를 먼저 드립니다.</span></button></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="stepTitle">
   <div class="sheet" id="sheet">
@@ -338,7 +338,7 @@
       <div class="ft">
         <b>혼자서 더 빠르게 바꾸고 싶다면</b>
         <p>이 책의 원칙을 실제 만남과 대화에 적용하는 <strong>패스트트랙</strong></p>
-        <a id="ftBtn" href="fasttrack.html?src=free_done" data-track="fasttrack_after"><span>패스트트랙 보러가기 · 99,000원</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="#b0b8c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a id="ftBtn" href="fasttrack.html?src=free_done" data-track="fasttrack_after"><span>패스트트랙 신청자 전용가 99,000원 (14일)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="#b0b8c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
       <button class="btn gray" id="close3">확인</button>
     </div>
@@ -488,6 +488,7 @@ $("submit1").onclick = async () => {
   if (r.token) token = r.token;
   $("pdfBtn2").href = r.my || r.pdf || "#";
   try { if (r.my) localStorage.setItem("yanam_my", r.my); } catch (e) {}
+  if (r.id) $("ftBtn").href = "fasttrack.html?src=free_done&c=" + encodeURIComponent(r.id);
   // 패스트트랙 버튼은 결제 전에 판매 페이지(fasttrack.html)를 보여 준다
   $("s1").style.display = "none"; $("s3").style.display = "block";
   $("backBtn").classList.add("hide"); $("barFill").style.width = "100%";

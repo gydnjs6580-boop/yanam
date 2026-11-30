@@ -185,7 +185,7 @@
     <div class="ft">
       <b>혼자서 더 빠르게 바꾸고 싶다면</b>
       <p>E-BOOK의 원본, <strong>패스트트랙</strong> 전체(1·2부 285쪽)</p>
-      <a href="fasttrack.html?src=check_done" id="ftBtn">패스트트랙 보러가기 · 99,000원</a>
+      <a href="fasttrack.html?src=check_done" id="ftBtn">패스트트랙 신청자 전용가 99,000원 (14일)</a>
     </div>
   </section>
   <div class="foot">
@@ -323,10 +323,11 @@ $("submitBtn").onclick = async () => {
   const T = TYPES[type];
   $("rName").textContent = $("name").value.trim() + "님의 연애 유형";
   $("rType").textContent = T.name; $("rDesc").textContent = T.desc;
-  $("rCh").textContent = "무료 E-BOOK에서는 " + FIRST_CH[type] + "부터 보세요. 아래 버튼으로 한 권 전체를 바로 읽을 수 있어요.";
+  $("rCh").textContent = "무료 E-BOOK에서는 " + FIRST_CH[type] + "이 특히 도움이 돼요. 1회차부터 차례로 열리고, 열리는 날 문자로 알려드려요.";
   $("rFix").innerHTML = T.fix.map((f, i) => `<li><b>${i + 1}</b>${f}</li>`).join("");
   $("myBtn").href = r.my || r.pdf || "#";
   try { if (r.my) localStorage.setItem("yanam_my", r.my); } catch (e) {}
+  if (r.id) $("ftBtn").href = "fasttrack.html?src=check_done&c=" + encodeURIComponent(r.id);
   $("myBtn").onclick = () => track("click", "check_to_my");
   $("ftBtn").onclick = () => track("click", "fasttrack_check");
   show("result"); window.scrollTo(0, 0);

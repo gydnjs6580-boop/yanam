@@ -154,7 +154,8 @@
   <h2 id="buy"><small>지금 시작하기</small>패스트트랙</h2>
   <div class="price">
     <small>남자들을 위한 지침서 1부 + 2부</small>
-    <div class="p">99,000원</div>
+    <div class="p" id="ftPrice">129,000원</div>
+    <small id="ftCoupon" hidden></small>
     <small>결제 즉시 문자로 열람 링크 제공 · 기간 제한 없음</small>
     <ul>
       <li>1부 마인드·변화·여자 이해·만나는 법 (194쪽)</li>
@@ -162,7 +163,8 @@
       <li>직접 해 볼 실천 미션 포함</li>
     </ul>
     <p class="legal">7일 안에 한 번도 열지 않았다면 전액 환불해 드려요. 열람을 시작한 뒤에는 디지털 콘텐츠 특성상 청약철회가 제한됩니다. <a href="policy.html#refund" style="color:inherit;text-decoration:underline">환불 정책 보기</a></p>
-    <a class="pay" data-t="pay" href="https://www.payapp.kr/L/z4oQj1" target="_blank" rel="noopener">99,000원 결제하기</a>
+    <a class="pay" data-t="pay" href="https://www.payapp.kr/L/z4p6X1" target="_blank" rel="noopener">129,000원 결제하기</a>
+    <p class="legal" id="ftHint">무료 E-BOOK 신청자는 신청일부터 14일 동안 99,000원에 살 수 있어요. <a data-t="free_coupon" href="free.html?src=fasttrack_coupon" style="color:inherit">무료 신청하기</a></p>
   </div>
 
   <p class="note">결과는 개인의 실천에 따라 다릅니다.</p>
@@ -176,7 +178,7 @@
   </div>
 </div>
 
-<div class="cta"><a data-t="cta" href="#buy"><b>패스트트랙 시작하기</b><span>혼자서 더 빠르게 바꾸고 싶다면 · 99,000원</span></a></div>
+<div class="cta"><a data-t="cta" href="#buy"><b>패스트트랙 시작하기</b><span id="ctaSub">혼자서 더 빠르게 바꾸고 싶다면 · 129,000원</span></a></div>
 
 <script>
 const PAY_MODE = "payapp"; // "payapp" = 페이앱 결제 링크(지금 실제 결제) / "toss" = pay.html (토스페이먼츠)
@@ -191,6 +193,24 @@ function track(type, target) {
 track("view", "fasttrack_page");
 document.querySelectorAll("[data-t]").forEach(a => a.addEventListener("click", () => track("click", "fasttrack_" + a.dataset.t)));
 document.querySelectorAll("details").forEach((d, i) => d.addEventListener("toggle", () => d.open && track("click", "fasttrack_faq" + (i + 1))));
+</script>
+<script>
+/* 무료 E-BOOK 신청자 전용가: 신청일(한국 날짜)부터 14일 동안 쿠폰가·쿠폰 결제 링크(백엔드 COUPON_*). ?c=개인ID 또는 이 기기의 내 페이지 기록으로 확인 */
+(async () => {
+  let id = qs.get("c");
+  if (!id) { try { const m = (localStorage.getItem("yanam_my") || "").match(/[?&]id=([\w-]+)/); if (m) id = m[1]; } catch (e) {} }
+  if (!id) return;
+  let d; try { d = await (await fetch(ENDPOINT + "?my=" + encodeURIComponent(id))).json(); } catch (e) { return; }
+  if (!d || !d.ok || !d.coupon) return;
+  const DAY = 864e5, KST = 9 * 36e5, dn = t => Math.floor((t + KST) / DAY), left = 14 - (dn(Date.now()) - dn(d.created));
+  if (left <= 0) return;
+  document.getElementById("ftPrice").innerHTML = '<s style="color:#b0b8c1;font-size:.6em;font-weight:600;margin-right:6px">129,000원</s>' + d.coupon.price;
+  const c = document.getElementById("ftCoupon"); c.hidden = false; c.innerHTML = '<b style="color:#e2483d">무료 E-BOOK 신청자 전용가</b> · 사용 기한 D-' + left;
+  document.querySelectorAll("a.pay").forEach(a => { if (PAY_MODE !== "toss") a.href = d.coupon.url; a.textContent = d.coupon.price + " 결제하기"; });
+  document.getElementById("ftHint").hidden = true;
+  document.getElementById("ctaSub").textContent = "신청자 전용가 " + d.coupon.price + " · D-" + left;
+  track("view", "fasttrack_coupon");
+})();
 </script>
 <script src="demo/sim.js"></script>
 </body>

@@ -26,10 +26,10 @@
 /* ===== 여기만 바꾸면 됨 ===== */
 const SHEET_ID = "1dtGdwYJra7Psu5XZaN1ChAnh8eX8mZ6ndwuiE5hU95M";       // 신청 DB 시트
 const FREE_PDF_URL_DEFAULT = "https://gydnjs6580-boop.github.io/yanam/ebook.html"; // 무료 E-BOOK(웹 원고)
-const FASTTRACK_URL = "https://www.payapp.kr/L/z4oQj1";
+const FASTTRACK_URL = "https://gydnjs6580-boop.github.io/yanam/fasttrack.html"; // 판매 페이지(신청자는 ?c=ID 로 쿠폰가)
 const COUPON_DAYS = 14;         // 신청일부터 쿠폰 유효 기간(일)
-const COUPON_PRICE = "";        // 예: "79,000원"  (비어 있으면 쿠폰 숨김)
-const COUPON_URL = "";          // 할인가 페이앱 결제 링크 (비어 있으면 쿠폰 숨김)
+const COUPON_PRICE = "99,000원";  // 무료 신청자 14일 전용가(11/30 효원 결정). 일반가는 129,000원(FASTTRACK_URL)
+const COUPON_URL = "https://www.payapp.kr/L/z4oQj1"; // 99,000원 페이앱 링크
 const MY_PAGE = "https://gydnjs6580-boop.github.io/yanam/my.html";
 
 const P = PropertiesService.getScriptProperties();
@@ -168,6 +168,40 @@ function sendKakao_(phone, name) {
   return r.ok ? "알림톡 발송" : "알림톡 실패: " + r.error;
 }
 
+/* ===== 주언규식 회차 공개 알림 =====
+ * 무료 E-BOOK 5회차를 신청일(한국 날짜) 기준 0·1·3·5·7일째에 연다(my.html·ebook.html 의 ROUNDS 와 같게).
+ * 매일 20시 트리거로, 오늘 회차가 열린 사람과 열람 기한(14일) 하루 전인 사람에게 문자 1통(정보성).
+ * 대상: 번호 인증 후 링크 문자를 받은 신청자(I열에 '링크 문자 발송'). 같은 사람에게 같은 알림은 한 번만(L열 기록).
+ * 설치: 편집기에서 installRoundTrigger 를 한 번 실행하고 권한 허용(효원님). */
+const ROUND_ALERTS = { 1: "2회차가 열렸어요", 3: "3회차가 열렸어요", 5: "4회차가 열렸어요", 7: "마지막 5회차가 열렸어요", 13: "열람 기간이 내일 끝나요" };
+function installRoundTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "roundAlerts").forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger("roundAlerts").timeBased().everyDays(1).atHour(20).inTimezone("Asia/Seoul").create();
+}
+function roundAlerts() {
+  if (TEST()) return;
+  const sh = LEADS(), last = sh.getLastRow(); if (last < 2) return;
+  const v = sh.getRange(2, 1, last - 1, 12).getValues();
+  const dayNo = t => Math.floor((t + 9 * 36e5) / 864e5), today = dayNo(Date.now());
+  const first = {}, linked = {}, phoneOf = {}, optout = {};
+  v.forEach((r, i) => {
+    const id = String(r[9]); if (!id) return;
+    if (!(id in first)) first[id] = i;
+    if (/링크 문자 발송/.test(String(r[8]))) { linked[id] = true; phoneOf[id] = String(r[2]).replace(/'/g, ""); }
+    if (/^N\(거부/.test(String(r[5]))) optout[id] = true;
+  });
+  const done = new Set();
+  Object.keys(linked).forEach(id => {
+    const i = first[id], r = v[i], phone = phoneOf[id];
+    if (optout[id] || !phoneOk(phone) || done.has(phone)) return; done.add(phone);
+    const t = r[0] instanceof Date ? r[0].getTime() : new Date(String(r[0]).replace(" ", "T") + "+09:00").getTime();
+    const d = today - dayNo(t), msg = ROUND_ALERTS[d], tag = "d" + d, log = String(r[11] || "");
+    if (!msg || log.split(",").includes(tag)) return;
+    const m = solapi_({ to: phone, from: prop("SMS_FROM"), text: "[야심한남자] 무료 E-BOOK " + msg + "\n\n이어 읽기: " + MY_PAGE + "?id=" + id + "\n\n신청하신 무료 자료 안내 문자입니다." });
+    sh.getRange(i + 2, 12).setValue((log ? log + "," : "") + tag + (m.ok ? "" : "(실패)"));
+  });
+}
+
 /* 신청 완료 문자: 내 무료 E-BOOK 페이지 링크(정보성). 알림톡 승인 전까지 문자로 보냄 */
 function sendMyLinkSms_(phone, id) {
   if (TEST()) return "링크 문자(테스트 모드)";
@@ -181,7 +215,7 @@ function sendMail_(email, name, id) {
       "<p>" + (name ? name + "님, " : "") + "안녕하세요, 야심한 남자입니다.</p><p>신청하신 무료 E-BOOK을 보내드립니다.</p>" +
       "<p><a href='" + MY_PAGE + "?id=" + id + "' style='display:inline-block;background:#d9b15f;color:#1a1407;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold'>내 E-BOOK 페이지 열기</a></p>" +
       "<p style='font-size:13px;color:#666'>이 메일을 보관해 두면 언제든 다시 읽을 수 있어요.</p>" +
-      "<p>읽어보고 혼자서 더 빠르게 바꾸고 싶다면 실전 가이드 <a href='" + FASTTRACK_URL + "'>패스트트랙</a>도 준비되어 있습니다.</p><hr style='border:none;border-top:1px solid #eee'><p style='font-size:12px;color:#888'>무료 E-BOOK 신청에 따라 발송된 메일입니다. <a style='color:#888' href='" + ScriptApp.getService().getUrl() + "?unsub=" + encodeURIComponent(email) + "'>수신 거부</a></p></div>";
+      "<p>읽어보고 혼자서 더 빠르게 바꾸고 싶다면 실전 가이드 <a href='" + FASTTRACK_URL + "?src=mail&c=" + id + "'>패스트트랙</a>(신청자 14일 전용가 " + COUPON_PRICE + ")도 준비되어 있습니다.</p><hr style='border:none;border-top:1px solid #eee'><p style='font-size:12px;color:#888'>무료 E-BOOK 신청에 따라 발송된 메일입니다. <a style='color:#888' href='" + ScriptApp.getService().getUrl() + "?unsub=" + encodeURIComponent(email) + "'>수신 거부</a></p></div>";
     MailApp.sendEmail({ to: email, subject: "[야심한 남자] 신청하신 무료 E-BOOK 보내드립니다", htmlBody: html, name: "야심한 남자" });
     return "메일 발송";
   } catch (err) { return "메일 실패: " + err.message; }

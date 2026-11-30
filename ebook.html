@@ -55,6 +55,11 @@
   .sv .pri{background:#fee500;border-color:#fee500;color:#191919}.sv .x{border:0;color:var(--sub);font-weight:400}
   .sv details{margin-top:10px;font-size:14px}.sv summary{cursor:pointer;font-weight:700;padding:6px 0}
   @media print{.bar,.prog,.end{display:none}body{background:#fff}.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  .lockcard{margin:64px 0 0;background:#f6f7f9;border:1.5px dashed #cfd4da;border-radius:16px;padding:22px 20px;text-align:center}
+  .lockcard b{display:block;font-size:18px;margin-bottom:8px}
+  .lockcard p{font-size:15px;color:#555;margin:8px 0}
+  .lockcard ul{list-style:none;padding:0;margin:10px 0;font-size:15.5px;font-weight:700}
+  .lockcard a{display:inline-block;margin-top:10px;background:#e2483d;color:#fff;text-decoration:none;font-weight:800;padding:13px 20px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -632,6 +637,7 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbyDikW7vC9o-0FAMhvntnt
 const vid = new URLSearchParams(location.search).get("id") || "";
 function track(type, target) { try { navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify({ kind: "event", type, target, src: "ebook", vid })], { type: "text/plain" })); } catch (e) {} }
 track("view", "ebook");
+if (vid) document.querySelectorAll('a[href^="fasttrack.html"]').forEach(a => a.href += (a.href.includes("?") ? "&" : "?") + "c=" + encodeURIComponent(vid));
 document.querySelectorAll("[data-t]").forEach(a => a.addEventListener("click", () => track("click", a.dataset.t)));
 // 읽은 위치: 진행 막대 + 장별 도달 기록(한 번씩)
 const seen = new Set(), heads = [...document.querySelectorAll(".kicker[id]")];
@@ -667,7 +673,7 @@ function sendPos() { if (vid && lastSaved > 5 && lastSaved !== sentPos) { sentPo
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sendPos(); });
 addEventListener("pagehide", sendPos);
 function offer(i) {
-  if (!(i > 5 && i < blocks.length - 3) || location.hash) return;
+  if (!(i > 5 && i < blocks.length - 3) || location.hash || !blocks[i] || blocks[i].closest(".lockd")) return;
   const el = document.createElement("div"); el.className = "resume";
   el.innerHTML = '<div>지난번 읽던 곳: <b></b></div><div class="r"><button class="go">이어 읽기</button><button class="no">처음부터</button></div>';
   el.querySelector("b").textContent = chapterOf(i) || "중간";
@@ -680,6 +686,34 @@ function offer(i) {
   if (local) return offer(local.i);
   if (!vid) return;
   try { const r = await (await fetch(ENDPOINT + "?pos=" + encodeURIComponent(vid))).json(); if (r.ok) offer(parseInt(String(r.pos).replace("i:", ""), 10)); } catch (e) {}
+})();
+</script>
+<script>
+/* 주언규식 순차 공개(my.html 의 ROUNDS 와 같게 유지): 신청일(한국 날짜) 기준 day일째에 열림, 14일 지나면 잠김.
+ * 개인 링크(id) 없이 열면 1회차만 보이고 나머지는 신청 안내. 신청 정보를 못 불러오면(네트워크 오류) 막지 않음 */
+(async () => {
+  const ROUNDS = [{ n: 1, day: 0, chs: ["ch1", "ch2"] }, { n: 2, day: 1, chs: ["ch3"] }, { n: 3, day: 3, chs: ["ch4"] }, { n: 4, day: 5, chs: ["ch5"] }, { n: 5, day: 7, chs: ["ch6"] }];
+  const LIMIT = 14, DAY = 864e5, KST = 9 * 36e5, dayNo = t => Math.floor((t + KST) / DAY);
+  const fmt = t => { const x = new Date(t + KST); return (x.getUTCMonth() + 1) + "/" + x.getUTCDate() + "(" + "일월화수목금토"[x.getUTCDay()] + ")"; };
+  let created = null;
+  if (vid) { try { const d = await (await fetch(ENDPOINT + "?my=" + encodeURIComponent(vid))).json(); if (d.ok) created = d.created; else created = -1; } catch (e) { return; } }
+  const known = created > 0, since = known ? dayNo(Date.now()) - dayNo(created) : 0, expired = known && since >= LIMIT;
+  const isOpen = r => !expired && (known ? since >= r.day : r.day === 0);
+  const locked = ROUNDS.filter(r => !isOpen(r));
+  if (!locked.length) return;
+  const stop = el => el.classList && el.classList.contains("kicker") && el.id && (/^ch\d$/.test(el.id) || el.id === "next");
+  locked.forEach(r => r.chs.forEach(ch => {
+    const k = document.getElementById(ch); if (!k) return;
+    let el = k; do { const nx = el.nextElementSibling; el.classList.add("lockd"); el.style.display = "none"; el = nx; } while (el && !stop(el));
+    document.querySelectorAll('.toc a[href="#' + ch + '"]').forEach(a => { a.textContent = "🔒 " + a.textContent; a.closest("li").querySelectorAll("ul").forEach(u => u.style.display = "none"); a.removeAttribute("href"); a.style.color = "#aaa"; });
+  }));
+  const first = document.getElementById(locked[0].chs[0]);
+  const card = document.createElement("div"); card.className = "lockcard";
+  if (expired) card.innerHTML = '<b>열람 기간(14일)이 끝났어요</b><p>무료 E-BOOK은 신청일부터 14일 동안 열려요. 이어서 더 깊이 보고 싶다면 패스트트랙을 확인해 보세요.</p><a href="fasttrack.html?src=ebook_expired">패스트트랙 보기</a>';
+  else if (!known) card.innerHTML = '<b>🔒 2회차부터는 신청한 분께 차례로 열려요</b><p>무료로 신청하면 1~5회차를 차례로 열어 드리고, 열리는 날 문자로 알려드려요.</p><a href="free.html?src=ebook_lock">무료로 신청하고 이어 읽기</a>';
+  else card.innerHTML = '<b>🔒 다음 회차는 차례로 열려요</b><ul>' + locked.map(r => '<li>' + r.n + '회차 · ' + fmt((dayNo(created) + r.day) * DAY - KST) + '</li>').join("") + '</ul><p>열리는 날 저녁 8시에 문자로 알려드릴게요.</p>';
+  first.parentNode.insertBefore(card, first);
+  track("view", expired ? "ebook_expired" : known ? "ebook_lock_r" + locked[0].n : "ebook_lock_noid");
 })();
 </script>
 <script src="demo/sim.js"></script>
