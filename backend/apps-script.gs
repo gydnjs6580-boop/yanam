@@ -121,12 +121,14 @@ function doPost(e) {
         const dup = !!hit;
         const id = hit && hit[9] && (d.token || !phone) ? String(hit[9]) : Utilities.getUuid().slice(0, 12); // 인증 안 된 번호로 남의 전용 페이지를 받아 가지 못하게
         let result = "중복(재발송 안 함)";
+        const res = [];
         if (!dup) {
-          const res = [];
           if (phone) res.push(sendKakao_(phone, name));
           if (email) res.push(sendMail_(email, name, id));
-          result = res.join(" / ");
         }
+        // 다시 들어오는 길: 번호 인증을 마친 신청이면(처음이든 다시 신청이든) 내 E-BOOK 페이지 링크를 문자로 1통
+        if (phone && d.token) res.push(sendMyLinkSms_(phone, id));
+        if (res.length) result = (dup ? "중복 / " : "") + res.join(" / ");
         sh.appendRow([now, name, txt(phone), email, "Y", d.agreeMarketing ? "Y" : "N", s(d.src, 60), s(d.vid, 20), result, id, s(d.quiz, 800)]);
         const token = Utilities.getUuid();
         if (phone) cache.put("tok_" + token, phone, 1800);
@@ -166,6 +168,13 @@ function sendKakao_(phone, name) {
   return r.ok ? "알림톡 발송" : "알림톡 실패: " + r.error;
 }
 
+/* 신청 완료 문자: 내 무료 E-BOOK 페이지 링크(정보성). 알림톡 승인 전까지 문자로 보냄 */
+function sendMyLinkSms_(phone, id) {
+  if (TEST()) return "링크 문자(테스트 모드)";
+  const r = solapi_({ to: phone, from: prop("SMS_FROM"), text: "[야심한남자] 무료 E-BOOK 신청 완료\n\n내 E-BOOK 페이지: " + MY_PAGE + "?id=" + id + "\n\n이 문자를 보관해 두면 언제든 이어서 읽을 수 있어요." });
+  return r.ok ? "링크 문자 발송" : (r.quota ? "링크 문자 상한" : "링크 문자 실패: " + r.error);
+}
+
 function sendMail_(email, name, id) {
   try {
     const html = "<div style='font-family:sans-serif;max-width:520px;line-height:1.7;color:#222'>" +
@@ -182,7 +191,7 @@ function sendMail_(email, name, id) {
 // 문자 폭탄(번호 바꿔 가며 인증 요청) 대비: 하루 총 발송 상한. 넘으면 보내지 않고 효원님께 메일 1통
 function smsQuota_(buyer) { // buyer=true: 구매자 문자(읽기 링크·열람 인증)는 무료 신청 상한과 상관없이 보냄
   const max = +(prop("SMS_DAILY_MAX") || 300), k = "sms_" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyyyMMdd");
-  const freeMax = +(prop("SMS_FREE_MAX") || 30); // 솔라피 일일 한도(현재 약 50건) 안에서 구매자 몫을 남겨 둠. 한도를 올리면 이 속성도 올릴 것
+  const freeMax = +(prop("SMS_FREE_MAX") || 380); // 솔라피 일일 한도(11/27부터 500건) 안에서 구매자 몫을 남겨 둠. 무료 신청은 1명당 인증 1 + 링크 1 = 문자 2통
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const n = +(P.getProperty(k) || 0);
