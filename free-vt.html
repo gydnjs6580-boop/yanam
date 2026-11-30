@@ -223,6 +223,47 @@
   .cta{background:none}
   .vt-btn{border-radius:999px !important;background:#e0261e !important;box-shadow:0 6px 18px rgba(224,38,30,.35)}
   .vt-btn b{font-size:17.5px !important;font-weight:800 !important}
+  /* ===== 신청 창: 주언규 viewtrap 방식(가운데 흰 카드, 한 화면 입력) ===== */
+  .modal{align-items:center;padding:0 0;z-index:100}
+  .vtm{background:#fff;color:#222;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow:auto;position:relative;padding:44px 16px 20px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+  .vtm .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;color:#222;cursor:pointer;display:grid;place-items:center}
+  .vtm .q{text-align:center;font-size:17px;line-height:1.65;font-weight:500;color:#222;margin-bottom:20px;letter-spacing:-.02em}
+  .vtm .card{border:1px solid #e9e9e9;border-radius:8px;padding:20px 16px}
+  .vtm .lb{display:block;font-size:14px;font-weight:600;color:#222;margin:0 0 8px}
+  .vtm .lb2{margin-top:18px}
+  .vtm .ip{width:100%;height:46px;border:1px solid #dcdcdc;border-radius:6px;padding:0 12px;font-size:15px;color:#222;outline:none;background:#fff;-webkit-appearance:none;appearance:none}
+  .vtm .ip:focus{border-color:#888}
+  .vtm .ip::placeholder{color:#aaa}
+  .vtm .row{display:flex;gap:8px}
+  .vtm .row .ip{flex:1;min-width:0}
+  .vtm .sm{flex:none;width:76px;height:46px;border:1px solid #dcdcdc;border-radius:6px;background:#fff;color:#222;font-size:15px;font-weight:600;cursor:pointer}
+  .vtm .sm:disabled{color:#bbb;cursor:default}
+  .vtm .codewrap{position:relative;flex:1;min-width:0}
+  .vtm .codewrap .ip{padding-right:60px;letter-spacing:.15em}
+  .vtm .tm{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13.5px;color:#e2483d;font-weight:600}
+  .vtm .msg{font-size:13px;min-height:18px;margin-top:6px;line-height:1.45}
+  .vtm .msg.err{color:#e2483d}.vtm .msg.ok{color:#2a8a4a}
+  .vtm .agr{margin-top:14px;background:#f6f6f6;border-radius:6px;padding:4px 12px}
+  .vtm .agh{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+  .vtm .agh .t{flex:1;font-size:14px;font-weight:600}
+  .vtm .chk{width:22px;height:22px;flex:none;display:grid;place-items:center;color:#c8c8c8}
+  .vtm .chk.on{color:#e2483d}
+  .vtm .tg2{width:32px;height:32px;border:0;background:none;color:#333;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+  .vtm .agr.open .tg2{transform:rotate(180deg)}
+  .vtm .subs{display:none;padding:0 0 10px 14px}
+  .vtm .agr.open .subs{display:block}
+  .vtm .sub{display:flex;align-items:flex-start;gap:6px;padding:6px 0;font-size:13px;color:#333;cursor:pointer}
+  .vtm .sub .t{flex:1;line-height:1.45}
+  .vtm .sub .chk{width:18px;height:18px}
+  .vtm .sub .vw{border:0;background:none;color:#555;text-decoration:underline;font-size:12.5px;cursor:pointer;padding:0 2px}
+  .vtm .terms{display:none;font-size:12px;color:#666;line-height:1.6;background:#fff;border-radius:4px;padding:8px 10px;margin:0 0 4px 24px}
+  .vtm .dots{display:flex;align-items:center;justify-content:center;margin:22px 0 18px}
+  .vtm .dots i{width:9px;height:9px;border-radius:50%;background:#c8c8c8;flex:none}
+  .vtm .dots i.on{background:#e2483d;box-shadow:0 0 0 3px rgba(226,72,61,.2)}
+  .vtm .dots b{width:38px;height:2px;background:#d8d8d8}
+  .vtm .go{display:block;width:100%;height:52px;border:0;border-radius:6px;background:#323232;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .vtm .go:disabled{background:#9a9a9a;cursor:default}
+  #s3{padding:8px 24px calc(20px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -230,8 +271,8 @@
 <nav class="vt-menu" id="vtMenu" hidden>
   <a href="#" id="mSignup" data-track="menu_signup">무료 E-BOOK 신청</a>
   <a href="#" id="mMy" data-track="menu_my">내 무료 E-BOOK 다시 보기</a>
-  <a href="fasttrack.html?src=menu" data-track="menu_fasttrack"><b class="mred">패스트트랙</b></a>
-  <a href="ft-read.html" data-track="menu_read">구매자 열람 (패스트트랙 읽기)</a>
+  <a href="fasttrack.html?src=menu_buy#buy" data-track="menu_fasttrack"><b class="mred">패스트트랙 바로 구매</b></a>
+  <a href="ft-read.html" data-track="menu_read">패스트트랙 다시 보기</a>
 </nav>
 
 <main class="vt">
@@ -264,59 +305,34 @@
 
 <div class="cta"><button class="btn vt-btn" id="openBtn" data-track="cta_open"><b>먼저 보시고 마음에 들면 꼭 사주세요.</b><span>*무료 E-BOOK 5회차를 먼저 드립니다.</span></button></div>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="stepTitle">
-  <div class="sheet" id="sheet">
-    <div class="sh-top">
-      <button class="ic hide" id="backBtn" aria-label="이전"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
-      <button class="ic" id="closeBtn" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    </div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="vtmQ">
+  <div class="vtm" id="sheet">
+    <button class="x" id="closeBtn" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 
-    <!-- 신청 단계 (한 화면에 한 질문) -->
+    <!-- 신청 (주언규 viewtrap과 같은 한 화면 입력) -->
     <div id="s1">
-      <div class="sh-body" id="shBody">
-        <section class="step on" data-step="1">
-          <h3 id="stepTitle">이름을 알려주세요</h3>
-          <div class="field"><label for="name">이름</label><input class="in" id="name" maxlength="20" autocomplete="name" enterkeyhint="next" placeholder="홍길동"></div>
-        </section>
-
-        <section class="step" data-step="2">
-          <h3>휴대폰 번호를 알려주세요</h3>
-          <p class="desc">신청 즉시 E-BOOK을 열어드려요</p>
-          <div class="field"><label for="phone">휴대폰 번호</label><input class="in" id="phone" type="tel" inputmode="numeric" maxlength="20" value="010" autocomplete="tel" enterkeyhint="done"></div>
-        </section>
-
-        <section class="step" data-step="3">
-          <h3>문자로 받은<br>인증번호 6자리</h3>
-          <p class="desc" id="codeDesc">입력하면 바로 확인해요</p>
-          <div class="field"><label for="code">인증번호</label><div id="codeRow"><input class="in" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><span class="timer" id="timer"></span></div></div>
-          <button type="button" class="resend" id="resend">인증번호 다시 받기</button>
-        </section>
-
-        <section class="step" data-step="4">
-          <h3>마지막으로<br>동의해 주세요</h3>
-          <div class="agree">
-            <label class="ck all agSubOn"><input type="checkbox" id="agAll"><span class="box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">전체 동의</span><button type="button" class="tg" id="agTg" aria-label="자세히"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
-            <div id="agSub" class="on">
-              <div class="sub-row">
-                <label class="ck"><input type="checkbox" class="ag" id="agPrivacy"><span class="box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 활용을 위한 개인정보 수집·이용 동의</span><button type="button" class="v" data-t="t1">보기</button></label>
-                <div class="terms" id="t1">수집 항목: 이름, 휴대전화 번호, 이메일(선택)<br>이용 목적: 무료 E-BOOK 제공(문자·카카오톡·이메일), 신청 확인<br>보유 기간: 목적 달성 또는 동의 철회 시 지체 없이 파기(최대 2년)<br>동의를 거부할 수 있으나, 거부 시 E-BOOK을 받을 수 없습니다.</div>
-                <label class="ck"><input type="checkbox" class="ag" id="agMarketing"><span class="box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 수신 동의(문자, 카카오톡, 이메일)</span><button type="button" class="v" data-t="t2">보기</button></label>
-                <div class="terms" id="t2">수집 항목: 이름, 휴대전화 번호, 이메일(선택)<br>이용 목적: 신규 콘텐츠·강의·프로그램·할인 안내(카카오톡·문자·이메일)<br>보유 기간: 동의일로부터 2년 또는 동의 철회 시까지<br>귀하는 동의를 거부할 권리가 있습니다. 다만, 동의를 거부하실 경우 무료 E-BOOK 및 관련 정보를 제공받을 수 없습니다. 받은 뒤에는 언제든 수신 거부할 수 있습니다.</div>
-              </div>
-            </div>
+      <p class="q" id="vtmQ">무료 E-BOOK 먼저 보실 분의 전화번호를 알려주세요.<br>등록하신 번호로 E-BOOK을 보내드립니다.</p>
+      <div class="card">
+        <label class="lb" for="name">이름</label>
+        <input class="ip" id="name" maxlength="20" autocomplete="name" placeholder="읽으실 분의 이름">
+        <label class="lb lb2" for="phone">휴대전화 번호</label>
+        <div class="row"><input class="ip" id="phone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="안내 받을 번호 (-제외)"><button type="button" class="sm" id="sendCode" disabled>인증</button></div>
+        <div id="codeBox" hidden>
+          <div class="row" style="margin-top:8px"><div class="codewrap"><input class="ip" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="인증번호 6자리"><span class="tm" id="timer"></span></div><button type="button" class="sm" id="checkCode" disabled>확인</button></div>
+        </div>
+        <div class="msg" id="hint1" aria-live="polite"></div>
+        <div class="agr" id="agr">
+          <div class="agh" id="agAllRow" role="checkbox" aria-checked="false" tabindex="0"><span class="chk" id="agAllChk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 정보 수신 동의</span><button type="button" class="tg2" id="agTg" aria-label="마케팅 정보 수신 동의 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+          <div class="subs">
+            <div class="sub" data-ag="0"><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 활용을 위한 개인정보 수집·이용 동의</span><button type="button" class="vw" data-t="t1">보기</button></div>
+            <div class="terms" id="t1">수집 항목: 이름, 휴대전화 번호<br>이용 목적: 무료 E-BOOK 제공(문자·카카오톡), 신청 확인<br>보유 기간: 목적 달성 또는 동의 철회 시 지체 없이 파기(최대 2년)<br>동의를 거부할 수 있으나, 거부 시 E-BOOK을 받을 수 없습니다.</div>
+            <div class="sub" data-ag="1"><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">마케팅 수신 동의(문자, 카카오톡)</span><button type="button" class="vw" data-t="t2">보기</button></div>
+            <div class="terms" id="t2">수집 항목: 이름, 휴대전화 번호<br>이용 목적: 신규 콘텐츠·강의·프로그램·할인 안내(카카오톡·문자)<br>보유 기간: 동의일로부터 2년 또는 동의 철회 시까지<br>귀하는 동의를 거부할 권리가 있습니다. 다만, 동의를 거부하실 경우 무료 E-BOOK 및 관련 정보를 제공받을 수 없습니다. 받은 뒤에는 언제든 수신 거부할 수 있습니다.</div>
           </div>
-          <div class="field opt"><label for="email">이메일로도 받을래요 (선택)</label><input class="in" id="email" type="email" maxlength="100" autocomplete="email" placeholder="example@gmail.com" enterkeyhint="done"></div>
-        </section>
-
-        <div class="hint" id="hint1" aria-live="polite"></div>
+        </div>
       </div>
-      <div class="sh-foot">
-        <button class="btn on" id="next1" disabled>다음</button>
-        <button class="btn" id="sendCode" disabled>인증번호 받기</button>
-        <button class="btn" id="checkCode" disabled>확인</button>
-        <button class="btn" id="submit1" disabled>E-BOOK 받기</button>
-      </div>
+      <div class="dots" aria-hidden="true"><i class="on" id="d1"></i><b></b><i id="d2"></i><b></b><i id="d3"></i></div>
+      <button class="go" id="submit1" disabled>E-BOOK 받아보기</button>
     </div>
 
     <!-- 완료 -->
@@ -361,129 +377,97 @@ function track(type, target) {
 track("view", "free_landing");
 document.querySelectorAll("a[data-track]").forEach(a => a.addEventListener("click", () => track("click", a.dataset.track)));
 
-/* ===== 단계(한 화면에 한 질문) ===== */
-const BTN = { 1: "next1", 2: "sendCode", 3: "checkCode", 4: "submit1" };
-const LABEL = { next1: "다음", sendCode: "인증번호 받기", checkCode: "확인", submit1: "E-BOOK 받기" };
-let step = 1, token = null, timerId = null;
-const hint = (el, t, ok) => { el.textContent = t; el.className = "hint " + (ok ? "ok" : "err"); };
-const clearHint = () => hint($("hint1"), "", true);
+/* ===== 신청 창 (주언규 viewtrap 방식: 이름·번호·인증·동의를 한 화면에서) ===== */
+let token = null, timerId = null, verifying = false;
+const agState = [false, false];
+const hint = (t, ok) => { const el = $("hint1"); el.textContent = t; el.className = "msg " + (t ? (ok ? "ok" : "err") : ""); };
 const phoneVal = () => $("phone").value.replace(/[^0-9]/g, "");
 const phoneOk = () => /^01[016789]\d{7,8}$/.test(phoneVal());
-/* 버튼 로딩: 같은 버튼을 흐린 색 + "확인 중…"으로. 성공하면 그대로 다음 화면, 실패할 때만 원래대로 */
-function busy(id, text) { const b = $(id); b.disabled = true; b.classList.add("busy"); b.textContent = text; }
-function unbusy(id) { const b = $(id); b.classList.remove("busy"); b.textContent = LABEL[id]; }
-
-function goStep(n) {
-  step = n;
-  document.querySelectorAll("#s1 .step").forEach(s => s.classList.toggle("on", +s.dataset.step === n));
-  Object.values(BTN).forEach(id => $(id).classList.toggle("on", id === BTN[n]));
-  unbusy(BTN[n]);
-  const sec = document.querySelector('#s1 .step[data-step="' + n + '"]');
-  (sec.querySelector(".field") || sec).after($("hint1"));  // 오류 문구는 입력칸 바로 아래
-  clearHint();
-  $("backBtn").classList.toggle("hide", n === 1);
-  $("barFill").style.width = (n * 25) + "%";
-  document.querySelectorAll("#s1 .step h3").forEach(h => h.removeAttribute("id"));
-  sec.querySelector("h3").id = "stepTitle";
-  if (n === 2 && !SMS_VERIFY) $("sendCode").textContent = "다음";
-  refreshStep();
-  const f = { 1: "name", 2: "phone", 3: "code" }[n];
-  if (f && $("modal").classList.contains("on")) setTimeout(() => { const el = $(f); el.focus(); const L = el.value.length; try { el.setSelectionRange(L, L); } catch (e) {} }, 60);
+const agreed = () => agState.every(Boolean);
+function dots() { const n = (SMS_VERIFY ? token : phoneOk()) ? (agreed() && $("name").value.trim() ? 3 : 2) : 1; ["d1","d2","d3"].forEach((id, i) => $(id).classList.toggle("on", i < n)); }
+function refresh1() {
+  if (!$("sendCode").classList.contains("busy")) $("sendCode").disabled = !phoneOk() || !!token;
+  $("checkCode").disabled = $("code").value.length !== 6 || verifying;
+  if (!$("submit1").classList.contains("busy")) $("submit1").disabled = !($("name").value.trim() && (SMS_VERIFY ? token : phoneOk()) && agreed());
+  dots();
 }
-function refreshStep() {
-  $("next1").disabled = !$("name").value.trim();
-  if (!$("sendCode").classList.contains("busy")) $("sendCode").disabled = !phoneOk();
-  if (!$("checkCode").classList.contains("busy")) $("checkCode").disabled = $("code").value.length !== 6;
+function paintAg() {
+  document.querySelectorAll(".sub").forEach(s => s.querySelector(".chk").classList.toggle("on", agState[+s.dataset.ag]));
+  $("agAllChk").classList.toggle("on", agreed()); $("agAllRow").setAttribute("aria-checked", String(agreed()));
   refresh1();
 }
 
 /* 팝업 열고 닫기 */
-$("openBtn").onclick = () => { $("modal").classList.add("on"); track("click", "cta_open"); if ($("s1").style.display !== "none") goStep(step); };
+$("openBtn").onclick = () => { $("modal").classList.add("on"); track("click", "cta_open"); if ($("s1").style.display !== "none") setTimeout(() => $("name").focus(), 60); };
 $("closeBtn").onclick = () => $("modal").classList.remove("on");
 $("close3").onclick = () => $("modal").classList.remove("on");
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").classList.remove("on"); });
-$("backBtn").onclick = () => { if (step === 4) goStep(SMS_VERIFY ? 3 : 2); else if (step > 1) goStep(step - 1); };
-document.getElementById("agTg").onclick = e => { e.preventDefault(); e.stopPropagation(); document.getElementById("agSub").classList.toggle("on"); e.currentTarget.closest(".ck").classList.toggle("agSubOn", $("agSub").classList.contains("on")); };
-document.querySelectorAll(".v:not(.tg)").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const t = $(b.dataset.t); t.style.display = t.style.display === "block" ? "none" : "block"; });
 
-/* STEP 1: 이름 */
-$("name").addEventListener("input", () => { clearHint(); refreshStep(); });
-$("next1").onclick = () => { if (!$("name").value.trim()) return hint($("hint1"), "이름을 입력해 주세요."); goStep(2); };
+/* 동의: 큰 줄을 누르면 전체 동의, 화살표로 펼치기 */
+$("agAllRow").onclick = e => { if (e.target.closest("#agTg")) return; const v = !agreed(); agState.fill(v); paintAg(); hint(""); };
+$("agAllRow").onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("agAllRow").click(); } };
+$("agTg").onclick = e => { e.stopPropagation(); $("agr").classList.toggle("open"); };
+document.querySelectorAll(".sub").forEach(s => s.onclick = e => { if (e.target.closest(".vw")) return; const i = +s.dataset.ag; agState[i] = !agState[i]; paintAg(); });
+document.querySelectorAll(".vw").forEach(b => b.onclick = e => { e.stopPropagation(); const t = $(b.dataset.t); t.style.display = t.style.display === "block" ? "none" : "block"; });
 
-/* STEP 2: 휴대폰 번호 (010 미리 채움, 숫자만, 붙여넣은 010 중복 제거) */
+/* 이름·번호 */
+$("name").addEventListener("input", () => { hint(""); refresh1(); });
 $("phone").addEventListener("input", () => {
-  const el = $("phone");
-  let d = el.value.replace(/[^0-9]/g, "");
-  if (d.length > 11 && d.startsWith("010010")) d = d.slice(3);
-  d = d.slice(0, 11);
-  if (el.value !== d) { el.value = d; try { el.setSelectionRange(d.length, d.length); } catch (e) {} }
-  token = null; clearHint(); refreshStep();
+  const el = $("phone"); const d = el.value.replace(/[^0-9]/g, "").slice(0, 11);
+  if (el.value !== d) el.value = d;
+  if (token) { token = null; $("codeBox").hidden = true; }
+  hint(""); refresh1();
 });
+$("phone").addEventListener("keydown", e => { if (e.key === "Enter" && !$("sendCode").disabled) $("sendCode").click(); });
 
-/* 인증번호 받기 (기존 sendCode 로직) — again=true 는 3단계의 "다시 받기" */
-async function sendCodeFlow(again) {
-  const p = phoneVal();
-  if (!/^01[016789]\d{7,8}$/.test(p)) return hint($("hint1"), "휴대전화 번호를 확인해 주세요.");
-  if (!SMS_VERIFY) return goStep(4);
-  if (token && !again) return goStep(4);  // 이미 인증한 번호면 바로 다음
-  if (again) { $("resend").disabled = true; } else busy("sendCode", "보내는 중…");
-  const r = await api({ kind: "sendCode", phone: p }).catch(() => ({ ok: false, error: "잠시 후 다시 시도해 주세요." }));
-  $("resend").disabled = false;
-  if (r.skip) { SMS_VERIFY = false; return goStep(4); }
-  if (!r.ok) { if (!again) { unbusy("sendCode"); refreshStep(); } return hint($("hint1"), r.error || "발송 실패"); }
-  $("code").value = "";
-  if (!again) goStep(3); else { refreshStep(); $("code").focus(); }
-  hint($("hint1"), ENDPOINT ? (again ? "인증번호를 다시 보냈어요." : "인증번호를 문자로 보냈어요.") : "테스트 모드: 인증번호 000000", true);
+/* 인증번호 받기 */
+$("sendCode").onclick = async () => {
+  if (!phoneOk()) return hint("휴대전화 번호를 확인해 주세요.");
+  if (!SMS_VERIFY) { hint("번호가 확인됐어요.", true); return refresh1(); }
+  const b = $("sendCode"); b.disabled = true; b.classList.add("busy"); b.textContent = "발송 중";
+  const r = await api({ kind: "sendCode", phone: phoneVal() }).catch(() => ({ ok: false, error: "잠시 후 다시 시도해 주세요." }));
+  b.classList.remove("busy"); b.textContent = "재전송";
+  if (r.skip) { SMS_VERIFY = false; hint("번호가 확인됐어요.", true); return refresh1(); }
+  if (!r.ok) { b.textContent = "인증"; refresh1(); return hint(r.error || "발송 실패"); }
+  $("codeBox").hidden = false; $("code").value = ""; $("code").focus();
+  hint(ENDPOINT ? "인증번호를 문자로 보냈어요." : "테스트 모드: 인증번호 000000", true);
   let left = 300; clearInterval(timerId);
   const tick = () => { $("timer").textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0"); if (left-- <= 0) { clearInterval(timerId); $("timer").textContent = "만료"; } };
-  tick(); timerId = setInterval(tick, 1000);
-}
-$("sendCode").onclick = () => sendCodeFlow(false);
-$("resend").onclick = () => sendCodeFlow(true);
-$("phone").addEventListener("keydown", e => { if (e.key === "Enter" && !$("sendCode").disabled) $("sendCode").click(); });
-$("name").addEventListener("keydown", e => { if (e.key === "Enter" && !$("next1").disabled) $("next1").click(); });
+  tick(); timerId = setInterval(tick, 1000); refresh1();
+};
 
-/* STEP 3: 인증번호 — 6자리 입력되면 자동 확인 (기존 verifyCode 로직) */
-let verifying = false;
+/* 인증번호 확인 — 6자리 입력되면 자동 확인 */
 $("code").addEventListener("input", () => {
   const el = $("code"); const d = el.value.replace(/[^0-9]/g, "").slice(0, 6);
   if (el.value !== d) el.value = d;
-  clearHint(); refreshStep();
-  if (d.length === 6 && !verifying) $("checkCode").click();
+  refresh1(); if (d.length === 6 && !verifying) $("checkCode").click();
 });
 $("checkCode").onclick = async () => {
   if (verifying || $("code").value.length !== 6) return;
-  verifying = true; busy("checkCode", "확인 중…");
+  verifying = true; refresh1();
   const r = await api({ kind: "verifyCode", phone: phoneVal(), code: $("code").value.trim() }).catch(() => ({ ok: false }));
   verifying = false;
-  if (!r.ok) { unbusy("checkCode"); refreshStep(); hint($("hint1"), r.error || "인증번호가 맞지 않습니다."); $("code").select(); return; }
+  if (!r.ok) { refresh1(); hint(r.error || "인증번호가 맞지 않습니다."); $("code").select(); return; }
   token = r.token; clearInterval(timerId); $("timer").textContent = "";
-  goStep(4);
+  $("codeBox").hidden = true; $("sendCode").textContent = "완료";
+  hint("휴대전화 인증이 완료됐어요.", true); refresh1();
 };
 
-/* STEP 4: 동의 */
-const ags = [...document.querySelectorAll(".ag")];
-$("agAll").onchange = e => { ags.forEach(a => a.checked = e.target.checked); clearHint(); refresh1(); };
-ags.forEach(a => a.onchange = () => { $("agAll").checked = ags.every(x => x.checked); clearHint(); refresh1(); });
-function refresh1() { if ($("submit1").classList.contains("busy")) return; $("submit1").disabled = !($("name").value.trim() && (SMS_VERIFY ? token : /^01[016789]\d{7,8}$/.test(phoneVal())) && ags.every(a => a.checked)); }
-$("email").addEventListener("input", clearHint);
-
+/* E-BOOK 받아보기 */
 $("submit1").onclick = async () => {
-  const email = $("email").value.trim();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { hint($("hint1"), "이메일 주소를 확인해 주세요. (비워둬도 됩니다)"); return; }
-  busy("submit1", "보내는 중…");
-  const r = await api({ kind: "lead", name: $("name").value.trim(), phone: phoneVal(), email, token: SMS_VERIFY ? token : undefined, agreePrivacy: true, agreeMarketing: true }).catch(() => ({ ok: false }));
-  if (!r.ok) { unbusy("submit1"); refresh1(); hint($("hint1"), r.error || "잠시 후 다시 시도해 주세요."); return; }
+  if (!$("name").value.trim()) return hint("이름을 입력해 주세요.");
+  if (!agreed()) return hint("마케팅 정보 수신 동의에 체크해 주세요.");
+  const b = $("submit1"); b.disabled = true; b.classList.add("busy"); b.textContent = "보내는 중…";
+  const r = await api({ kind: "lead", name: $("name").value.trim(), phone: phoneVal(), email: "", token: SMS_VERIFY ? token : undefined, agreePrivacy: true, agreeMarketing: true }).catch(() => ({ ok: false }));
+  if (!r.ok) { b.classList.remove("busy"); b.textContent = "E-BOOK 받아보기"; refresh1(); return hint(r.error || "잠시 후 다시 시도해 주세요."); }
   track("submit", "free_ebook");
   if (r.token) token = r.token;
   $("pdfBtn2").href = r.my || r.pdf || "#";
   try { if (r.my) localStorage.setItem("yanam_my", r.my); } catch (e) {}
   if (r.id) $("ftBtn").href = "fasttrack.html?src=free_done&c=" + encodeURIComponent(r.id);
-  // 패스트트랙 버튼은 결제 전에 판매 페이지(fasttrack.html)를 보여 준다
   $("s1").style.display = "none"; $("s3").style.display = "block";
-  $("backBtn").classList.add("hide"); $("barFill").style.width = "100%";
 };
-goStep(1);
+paintAg();
 
 </script>
 <script>
