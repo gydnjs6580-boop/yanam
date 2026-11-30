@@ -271,8 +271,17 @@ function solapi_(message, buyer) {
 
 
 /* GET: ?my=ID → 신청자 전용 페이지 데이터 / ?unsub=이메일 → 마케팅 수신 거부 */
+const COPY_SHEET_ID = "1jiCUg4YrTS98ExDytbZGTth-eZ3UUovVB9hHe8x-CHI"; // 「야남 무료 랜딩 문구 (코치님 직접 수정)」
 function doGet(e) {
   const q = e.parameter || {};
+  if (q.copy === "free") { // 코치님이 직접 고치는 랜딩 문구 시트(공유 폴더) → free.html 이 읽어 반영. 1분 캐시
+    const cc = CacheService.getScriptCache(), hit = cc.get("copy_free");
+    if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+    const rows = SpreadsheetApp.openById(COPY_SHEET_ID).getSheets()[0].getDataRange().getValues();
+    const m = {}; rows.slice(1).forEach(r => { const k = String(r[3] || "").trim(), v = String(r[2] || "").trim(); if (/^[a-z_0-9]+$/.test(k) && v) m[k] = v.slice(0, 400); });
+    const body = JSON.stringify({ ok: true, copy: m }); cc.put("copy_free", body, 60);
+    return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+  }
   if (q.ping === "relay") { // 문자 중계 서버 상태 점검(전화번호·키 노출 없음)
     const relay = prop("SMS_RELAY").replace(/\/$/, ""), t0 = Date.now();
     let st; try { const r = UrlFetchApp.fetch(relay + "/health", { muteHttpExceptions: true, validateHttpsCertificates: true }); st = r.getResponseCode() + " " + r.getContentText().slice(0, 60); } catch (err) { st = "ERR " + String(err).slice(0, 160); }
