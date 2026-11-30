@@ -200,16 +200,22 @@ document.querySelectorAll("details").forEach((d, i) => d.addEventListener("toggl
   let id = qs.get("c");
   if (!id) { try { const m = (localStorage.getItem("yanam_my") || "").match(/[?&]id=([\w-]+)/); if (m) id = m[1]; } catch (e) {} }
   if (!id) return;
+  // 쿠폰 확인 전에는 가격·결제 버튼을 잠깐 가림(신청자에게 129,000원 버튼이 먼저 보이지 않게). 4초 넘으면 일반가로 보여 줌
+  const st = document.createElement("style"); st.textContent = "#ftPrice,a.pay,#ctaSub{visibility:hidden}"; document.head.appendChild(st);
+  const show = () => st.remove(); const to = setTimeout(show, 4000);
+  try {
   let d; try { d = await (await fetch(ENDPOINT + "?my=" + encodeURIComponent(id))).json(); } catch (e) { return; }
   if (!d || !d.ok || !d.coupon) return;
   const DAY = 864e5, KST = 9 * 36e5, dn = t => Math.floor((t + KST) / DAY), left = 14 - (dn(Date.now()) - dn(d.created));
   if (left <= 0) return;
-  document.getElementById("ftPrice").innerHTML = '<s style="color:#b0b8c1;font-size:.6em;font-weight:600;margin-right:6px">129,000원</s>' + d.coupon.price;
+  // 취소선 할인 표기 안 씀(표시광고법: 실제 판매 이력 없는 가격과 비교 금지). 일반가는 참고로만
+  document.getElementById("ftPrice").innerHTML = d.coupon.price + '<span style="display:block;color:#8b95a1;font-size:.42em;font-weight:500;margin-top:4px">일반 판매가 129,000원</span>';
   const c = document.getElementById("ftCoupon"); c.hidden = false; c.innerHTML = '<b style="color:#e2483d">무료 E-BOOK 신청자 전용가</b> · 사용 기한 D-' + left;
   document.querySelectorAll("a.pay").forEach(a => { if (PAY_MODE !== "toss") a.href = d.coupon.url; a.textContent = d.coupon.price + " 결제하기"; });
   document.getElementById("ftHint").hidden = true;
   document.getElementById("ctaSub").textContent = "신청자 전용가 " + d.coupon.price + " · D-" + left;
   track("view", "fasttrack_coupon");
+  } finally { clearTimeout(to); show(); }
 })();
 </script>
 <script src="demo/sim.js"></script>
