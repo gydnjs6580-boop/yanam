@@ -181,6 +181,12 @@
   #close3{margin-top:12px}
 
   /* ===== 주언규 viewtrap 구성 버전 ===== */
+  .vt-mb{margin-left:auto;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;margin-right:-8px}
+  .vt-menu{position:fixed;left:0;right:0;top:56px;bottom:0;background:#fff;z-index:15;padding:8px 22px}
+  .vt-menu a{display:block;padding:20px 2px;border-bottom:1px solid var(--line);color:#4e5968;font-size:17px;text-decoration:none}
+  .vt-menu .mred{color:var(--primary);font-weight:800;font-style:italic;font-size:19px}
+  .vt-top{z-index:16}
+
   body{background:#000}
   .vt-top{display:flex;align-items:center;gap:8px;height:56px;padding:0 18px;background:#fff;border-bottom:2px solid var(--primary);position:sticky;top:0;z-index:5}
   .vt-top img{width:28px;height:28px;border-radius:50%}
@@ -220,7 +226,13 @@
 </style>
 </head>
 <body>
-<div class="vt-top"><img onerror="this.style.display='none'" src="https://yt3.ggpht.com/pw5Seg4uBVsknZyVGKemULMm8S301eGLrpT6KOLolBIXeyqCNDEjFWmGWuGCs2Ogjbjbth6roQ=s120-c-k-c0x00ffffff-no-rj" alt=""><b>야심한 남자</b></div>
+<div class="vt-top"><img onerror="this.style.display='none'" src="https://yt3.ggpht.com/pw5Seg4uBVsknZyVGKemULMm8S301eGLrpT6KOLolBIXeyqCNDEjFWmGWuGCs2Ogjbjbth6roQ=s120-c-k-c0x00ffffff-no-rj" alt=""><b>야심한 남자</b><button class="vt-mb" id="vtMenuBtn" aria-label="메뉴" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="#191f28" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<nav class="vt-menu" id="vtMenu" hidden>
+  <a href="#" id="mSignup" data-track="menu_signup">무료 E-BOOK 신청</a>
+  <a href="#" id="mMy" data-track="menu_my">내 무료 E-BOOK 다시 보기</a>
+  <a href="fasttrack.html?src=menu" data-track="menu_fasttrack"><b class="mred">패스트트랙</b></a>
+  <a href="ft-read.html" data-track="menu_read">구매자 열람 (패스트트랙 읽기)</a>
+</nav>
 
 <main class="vt">
   <h1>모두가 "괜찮은 사람"이라는데<br>왜 나는 <em>친구 이상</em>이 안 될까</h1>
@@ -489,6 +501,20 @@ goStep(1);
   const a = document.createElement("a"); a.href = u; a.textContent = "📄 내 무료 자료 페이지로 가기 →";
   a.style.cssText = "display:block;background:#2fb24c;color:#fff;text-align:center;font-weight:700;font-size:14px;padding:10px;text-decoration:none;position:relative;z-index:50";
   document.body.prepend(a); })();
+</script>
+<script>
+/* ☰ 메뉴 */
+(function () {
+  const btn = document.getElementById("vtMenuBtn"), nav = document.getElementById("vtMenu");
+  const close = () => { nav.hidden = true; btn.setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; };
+  btn.onclick = () => { const open = nav.hidden; nav.hidden = !open; btn.setAttribute("aria-expanded", String(open)); document.body.style.overflow = open ? "hidden" : ""; };
+  document.getElementById("mSignup").onclick = e => { e.preventDefault(); close(); document.getElementById("openBtn").click(); };
+  document.getElementById("mMy").onclick = e => {
+    e.preventDefault(); let u; try { u = localStorage.getItem("yanam_my"); } catch (x) {}
+    if (u && /^https:\/\/gydnjs6580-boop\.github\.io\/yanam\/my\.html\?id=[\w-]+$/.test(u)) { location.href = u; return; }
+    close(); document.getElementById("openBtn").click();
+  };
+})();
 </script>
 <script src="demo/sim.js"></script>
 </body>
