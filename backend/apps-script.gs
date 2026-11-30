@@ -268,6 +268,11 @@ function solapi_(message, buyer) {
 /* GET: ?my=ID → 신청자 전용 페이지 데이터 / ?unsub=이메일 → 마케팅 수신 거부 */
 function doGet(e) {
   const q = e.parameter || {};
+  if (q.ping === "relay") { // 문자 중계 서버 상태 점검(전화번호·키 노출 없음)
+    const relay = prop("SMS_RELAY").replace(/\/$/, ""), t0 = Date.now();
+    let st; try { const r = UrlFetchApp.fetch(relay + "/health", { muteHttpExceptions: true, validateHttpsCertificates: true }); st = r.getResponseCode() + " " + r.getContentText().slice(0, 60); } catch (err) { st = "ERR " + String(err).slice(0, 160); }
+    return out({ ok: true, relaySet: !!relay, relay: st, ms: Date.now() - t0 });
+  }
   if (q.my) return myPage_(String(q.my));
   if (q.demo) return demoGet_(q);
   if (q.pos) { // 무료 E-BOOK 이어 읽기: 이 사람의 마지막 읽은 위치(이벤트 시트 'pos' 기록 중 최신)
