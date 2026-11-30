@@ -101,6 +101,17 @@ function doPost(e) {
       return out({ ok: true, token });
     }
 
+    case "copySave": { // 코치님 편집 모드(free.html?edit=키)에서 저장 → 문구 시트 C열에 기록, 1분 캐시 비움
+      const ss = SpreadsheetApp.openById(COPY_SHEET_ID), cfg = ss.getSheetByName("설정");
+      const key = cfg ? String(cfg.getRange("B1").getValue()).trim() : "";
+      if (!key || s(d.key, 40) !== key) return out({ ok: false, error: "편집 권한이 없어요." });
+      const sh = ss.getSheets()[0], rows = sh.getDataRange().getValues(), copy = d.copy || {};
+      let n = 0;
+      rows.forEach((r, i) => { const k = String(r[3] || "").trim(); if (i && k && typeof copy[k] === "string") { const v = copy[k].slice(0, 400); if (v !== String(r[2])) { sh.getRange(i + 1, 3).setValue(v); n++; } } });
+      CacheService.getScriptCache().remove("copy_free");
+      return out({ ok: true, changed: n });
+    }
+
     case "lead": {
       const name = s(d.name, 20).trim();
       const email = s(d.email, 100).trim().toLowerCase();

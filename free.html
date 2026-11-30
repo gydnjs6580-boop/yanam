@@ -370,7 +370,7 @@ async function api(body) {
   const r = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(Object.assign({ src: SRC, vid: VID }, body)) });
   return r.json();
 }
-function track(type, target) {
+function track(type, target) { if (qs.get("edit")) return;
   if (!ENDPOINT) { console.log("[track]", type, target, SRC); return; }
   try { navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify({ kind: "event", type, target, src: SRC, vid: VID, ua: navigator.userAgent.slice(0, 120) })], { type: "text/plain" })); } catch (e) {}
 }
@@ -481,7 +481,51 @@ paintAg();
     if (!v) return; if (k === "submit") { if (!isDup && !el.classList.contains("busy")) el.textContent = v; DEF_SUBMIT = v; return; }
     if (k === "cta_sub") { el.textContent = v; return; } el.innerHTML = fmt(k, v); }); };
   try { apply(JSON.parse(localStorage.getItem("yn_copy") || "null")); } catch (e) {}
-  fetch(ENDPOINT + "?copy=free").then(r => r.json()).then(d => { if (d.ok) { apply(d.copy); try { localStorage.setItem("yn_copy", JSON.stringify(d.copy)); } catch (e) {} } }).catch(() => {});
+  window.COPY_READY = fetch(ENDPOINT + "?copy=free&t=" + Date.now()).then(r => r.json()).then(d => { if (d.ok) { apply(d.copy); try { localStorage.setItem("yn_copy", JSON.stringify(d.copy)); } catch (e) {} } }).catch(() => {});
+})();
+
+/* ===== 코치님 편집 모드: free.html?edit=키 — 화면 글자를 눌러 바로 고치고 [저장] → 문구 시트에 기록, 1분 안에 사이트 반영 ===== */
+(async () => {
+  const KEY = qs.get("edit"); if (!KEY) return;
+  await window.COPY_READY;
+  document.title = "✏️ 편집 모드 · " + document.title;
+  const st = document.createElement("style");
+  st.textContent = `[data-c]{outline:2px dashed #3182f6;outline-offset:3px;border-radius:4px;cursor:text;min-width:20px}
+  [data-c]:focus{outline:2px solid #3182f6;background:rgba(49,130,246,.06)}
+  .edbar{position:fixed;left:0;right:0;top:0;z-index:300;background:#191f28;color:#fff;display:flex;gap:6px;align-items:center;padding:8px 10px;font-size:13px;flex-wrap:wrap}
+  .edbar b{flex:1;min-width:140px}.edbar button{border:0;border-radius:8px;padding:8px 11px;font:inherit;font-weight:700;cursor:pointer;background:#333d4b;color:#fff}
+  .edbar .sv{background:#3182f6}.edbar .sv:disabled{opacity:.5}
+  body{padding-top:56px;padding-bottom:140px}.vt-top{top:56px}.modal{position:static!important;display:block!important;background:none!important;padding:16px 0!important}
+  .modal .vtm{margin:0 auto;box-shadow:0 0 0 2px #3182f6}#s3{display:block!important;margin-top:24px}.x{display:none}`;
+  document.head.appendChild(st);
+  // 버튼·링크 안 글자는 편집이 잘 안 돼서 같은 모양의 div 로 바꿔 둠(편집 화면에서만)
+  ["openBtn", "submit1", "ftBtn"].forEach(id => { const el = $(id); if (!el) return; const d = document.createElement("div"); d.className = el.className; d.id = id; d.innerHTML = el.innerHTML; if (id === "submit1") { d.dataset.c = "submit"; d.textContent = el.textContent; } el.replaceWith(d); });
+  $("modal").classList.add("on"); $("s3").style.display = "block";
+  document.querySelectorAll("[data-c]").forEach(el => {
+    el.contentEditable = "true"; el.spellcheck = false;
+    el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); document.execCommand("insertLineBreak"); } });
+    el.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
+    el.addEventListener("input", () => { sv.disabled = false; sv.textContent = "저장"; });
+  });
+  // 화면 → 시트 글자: 줄바꿈 = 줄바꿈, 빨간 강조(em/strong) = *별표*
+  const toText = el => { let o = ""; el.childNodes.forEach(n => {
+    if (n.nodeType === 3) o += n.nodeValue;
+    else if (n.nodeName === "BR") o += "\n";
+    else if (/^(EM|STRONG)$/.test(n.nodeName)) o += "*" + n.textContent + "*";
+    else if (/^(DIV|P)$/.test(n.nodeName)) o += (o && !o.endsWith("\n") ? "\n" : "") + toText(n);
+    else o += toText(n); }); return o; };
+  const bar = document.createElement("div"); bar.className = "edbar";
+  bar.innerHTML = '<b>✏️ 편집 모드 · 파란 점선 글자를 눌러 고치세요 (Enter = 줄바꿈)</b><button class="sv" disabled>저장</button>';
+  document.body.appendChild(bar);
+  const sv = bar.querySelector(".sv");
+  sv.onclick = async () => {
+    const copy = {}; document.querySelectorAll("[data-c]").forEach(el => { copy[el.dataset.c] = toText(el).replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").trim(); });
+    sv.disabled = true; sv.textContent = "저장 중…";
+    let r; try { r = await (await fetch(ENDPOINT, { method: "POST", body: JSON.stringify({ kind: "copySave", key: KEY, copy }) })).json(); } catch (e) { r = { ok: false }; }
+    if (r.ok) { sv.textContent = "저장됨 ✓ (1분 안에 사이트 반영)"; try { localStorage.setItem("yn_copy", JSON.stringify(copy)); } catch (e) {} }
+    else { sv.disabled = false; sv.textContent = "다시 저장"; alert(r.error || "저장하지 못했어요. 잠시 후 다시 눌러 주세요."); }
+  };
+  addEventListener("beforeunload", e => { if (!sv.disabled) { e.preventDefault(); e.returnValue = ""; } });
 })();
 
 </script>
