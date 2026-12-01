@@ -139,3 +139,8 @@ cd replit && npm install
 DATABASE_URL=postgres://localhost/yanam PORT=3000 npm start
 curl -X POST -H 'Content-Type: text/plain' --data '{"kind":"sendCode","phone":"01012345678"}' localhost:3000/api
 ```
+
+## 구글 시트 사본 (12/1)
+전환 후 원본은 Postgres. 신청자·결제·이벤트(이어 읽기 pos 제외)는 기존 시트 「12_야남 무료자료 신청 DB」에도 같은 열 순서로 한 줄씩 남는다(코치님 보기·아침 숫자 점검용).
+- 레플릿 → 기존 Apps Script /exec 에 `kind:"mirror"` (주소는 `MIRROR_URL`, 없으면 `COPY_SOURCE_URL`). 서명은 `sha256(FT_KEY + "|mirror")` 라 따로 설정할 것 없음.
+- 끄려면 환경변수 `MIRROR_OFF=1`.

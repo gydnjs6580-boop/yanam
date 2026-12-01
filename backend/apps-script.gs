@@ -64,6 +64,8 @@ function doPost(e) {
       EVENTS().appendRow([now, s(d.type, 20), s(d.target, 40), s(d.src, 60), s(d.vid, 20), s(d.ua, 120)]);
       return out({ ok: true });
 
+    case "mirror": return out(mirror_(d)); // 레플릿 서버가 보내는 시트 사본(신청자·결제·이벤트)
+
     case "sendCode": {
       const p = s(d.phone, 11);
       if (!phoneOk(p)) return out({ ok: false, error: "휴대전화 번호를 확인해 주세요." });
@@ -683,4 +685,41 @@ function ftReader_(d, cache) {
       return out({ ok: true });
     }
   }
+}
+
+/* ===== 레플릿 → 시트 사본 (12/1 레플릿 전환 후) =====
+ * 레플릿(Postgres)이 원본, 이 시트는 코치님 보기·아침 숫자 점검용 사본.
+ * 서명: sha256(열쇠 파일 내용 + "|mirror") 16진수. 레플릿 Secrets 의 FT_KEY 와 같은 열쇠라 따로 설정할 것 없음.
+ * 문자 발송 같은 부작용 없이 줄만 남긴다. */
+function mirrorSig_() {
+  const k = ftKey_(); if (!k) return "";
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, k + "|mirror", Utilities.Charset.UTF_8)
+    .map(b => ((b + 256) % 256).toString(16).padStart(2, "0")).join("");
+}
+function mirror_(d) {
+  const want = mirrorSig_();
+  if (!want || String(d.sig || "") !== want) return { ok: false, error: "sig" };
+  const rows = (Array.isArray(d.rows) ? d.rows : []).slice(0, 500);
+  if (!rows.length) return { ok: true, n: 0 };
+  const T = v => { if (!v) return ""; const t = new Date(v); return isNaN(t) ? s(v, 25) : Utilities.formatDate(t, "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"); };
+  const ph = v => txt(s(v, 11).replace(/[^0-9]/g, ""));
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (d.tab === "leads") {
+      const sh = LEADS(), v = rows.map(r => [T(r.at), s(r.name, 20), ph(r.phone), s(r.email, 80), "Y", r.mk ? "Y" : "N", s(r.src, 60), s(r.vid, 20), s(r.result, 200), s(r.id, 20), s(r.quiz, 800)]);
+      sh.getRange(sh.getLastRow() + 1, 1, v.length, 11).setValues(v);
+    } else if (d.tab === "events") {
+      const sh = EVENTS(), v = rows.map(r => [T(r.at), s(r.type, 20), s(r.target, 40), s(r.src, 60), s(r.vid, 20), s(r.ua, 120)]);
+      sh.getRange(sh.getLastRow() + 1, 1, v.length, 6).setValues(v);
+    } else if (d.tab === "payments") {
+      const sh = PAYS();
+      rows.forEach(r => {
+        const last = sh.getLastRow(), nos = last > 1 ? sh.getRange(2, 2, last - 1, 1).getValues().map(x => String(x[0])) : [];
+        const row = [T(r.at), s(r.no, 200), s(r.state, 5), s(r.product, 60), Number(r.amount) || 0, ph(r.phone), s(r.method, 20), s(r.payDate, 25), s(r.verified, 2), s(r.grant, 80), s(r.grantAt, 25)];
+        const i = nos.indexOf(String(r.no));
+        if (i < 0) sh.appendRow(row); else sh.getRange(i + 2, 1, 1, 11).setValues([row]);
+      });
+    } else return { ok: false, error: "tab" };
+    return { ok: true, n: rows.length };
+  } finally { lock.releaseLock(); }
 }

@@ -6,6 +6,7 @@ const { s, phoneOk, EMAIL_RE, uuid, kst, KST } = require("./util");
 const { solapi, sendKakao, sendMyLinkSms, ftReadSms, relayPing } = require("./sms");
 const { sendMail } = require("./mailer");
 const ft = require("./ft");
+const { mirror } = require("./mirror");
 
 const COPY_SRC = () => String(process.env.COPY_SOURCE_URL || "").trim(); // 예: 기존 Apps Script /exec 주소
 const PUBLIC_API = () => (process.env.PUBLIC_URL || SITE).replace(/\/$/, "") + "/api"; // 메일 수신 거부 링크용
@@ -113,6 +114,7 @@ async function post(d) {
         if (res.length) result = (dup ? "중복 / " : "") + res.join(" / ");
         await db.query("INSERT INTO leads (created_at, name, phone, email, agree_privacy, agree_marketing, src, vid, send_result, lead_id, quiz) VALUES ($1,$2,$3,$4,'Y',$5,$6,$7,$8,$9,$10)",
           [now, name, phone, email, d.agreeMarketing ? "Y" : "N", s(d.src, 60), s(d.vid, 20), result, id, s(d.quiz, 800)]);
+        mirror("leads", [{ at: now, name, phone, email, mk: !!d.agreeMarketing, src: s(d.src, 60), vid: s(d.vid, 20), result, id, quiz: s(d.quiz, 800) }]); // 기다리지 않음(신청 응답을 늦추지 않게)
         const token = uuid();
         if (phone) await cache.put("tok_" + token, phone, 1800, db);
         return { ok: true, dup, token, id, my: C.MY_PAGE + "?id=" + id, pdf: prop("FREE_PDF_URL"), fasttrack: C.FASTTRACK_URL };
@@ -158,7 +160,14 @@ async function payappFeedback(p) {
       }
     }
   });
+  await mirrorPayment(String(p.mul_no));
   return "SUCCESS";
+}
+
+/* 결제 한 줄을 시트 사본에 (결제번호 기준으로 있으면 갱신) */
+async function mirrorPayment(payNo) {
+  const r = (await pool.query("SELECT * FROM payments WHERE pay_no = $1 ORDER BY id LIMIT 1", [payNo])).rows[0];
+  if (r) await mirror("payments", [{ at: r.notified_at, no: r.pay_no, state: r.state, product: r.product, amount: r.amount, phone: r.phone, method: r.method, payDate: r.pay_date, verified: r.verified, grant: r.grant_email, grantAt: r.granted_at }]);
 }
 
 /* 토스페이먼츠 결제 승인 (pay-done.html) */
@@ -195,7 +204,7 @@ async function tossConfirm(d) {
     let sms = false;
     if (!TEST()) { const m = await ftReadSms(phone); sms = m.ok; await db.query("UPDATE payments SET grant_email = $2 WHERE id = $1", [id, m.ok ? "읽기 문자 발송" : "문자 실패"]); }
     return { ok: true, sms };
-  });
+  }).then(async r => { if (r && r.ok && !r.again) await mirrorPayment(paymentKey); return r; });
 }
 
 /* ===== GET ===== */

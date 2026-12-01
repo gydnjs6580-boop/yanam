@@ -2,6 +2,7 @@
  * 메모리에 모았다가 FLUSH_ROWS 개가 모이거나 FLUSH_MS 가 지나면 한 번에 저장. 종료 신호(SIGTERM) 때도 저장.
  * 인스턴스가 갑자기 죽으면 저장 안 된 몇십 줄은 잃을 수 있다(조회 기록이라 허용). */
 const { pool, init } = require("./db");
+const { mirror } = require("./mirror");
 
 const FLUSH_ROWS = +(process.env.FLUSH_ROWS || 50);
 const FLUSH_MS = +(process.env.FLUSH_MS || 60000);
@@ -49,6 +50,8 @@ function flush() {
           "INSERT INTO events (at, type, target, src, vid, ua) SELECT * FROM unnest($1::timestamptz[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[])",
           [ev.map(e => e.at), ev.map(e => e.type), ev.map(e => e.target), ev.map(e => e.src), ev.map(e => e.vid), ev.map(e => e.ua)]);
       }
+      const evOut = ev.filter(e => e.type !== "pos"); // 이어 읽기 위치(pos)는 시트 사본에서 뺌(양만 많음)
+      if (evOut.length) await mirror("events", evOut.map(e => ({ at: e.at, type: e.type, target: e.target, src: e.src, vid: e.vid, ua: e.ua })));
       if (fp.size) {
         const ph = [...fp.keys()], v = [...fp.values()];
         await pool.query(
