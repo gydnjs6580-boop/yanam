@@ -1,0 +1,20 @@
+{
+  "name": "yanam-replit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "야심한 남자 백엔드 (Apps Script + 구글 시트 → Node.js + PostgreSQL)",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "db:init": "node scripts/db-init.js",
+    "import": "node scripts/import-sheet.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
