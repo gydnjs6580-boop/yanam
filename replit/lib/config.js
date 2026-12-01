@@ -1,5 +1,5 @@
 /* 사업 상수 (backend/apps-script.gs 와 같은 값) + 비밀 값은 모두 process.env(Replit Secrets) 에서 읽는다 */
-const SITE = (process.env.SITE_BASE || "https://gydnjs6580-boop.github.io/yanam").replace(/\/$/, ""); // 컷오버 후 Replit 주소로 바꾸려면 SITE_BASE
+const SITE = (process.env.SITE_BASE || "https://yanam-man.replit.app").replace(/\/$/, ""); // 컷오버(12/1) 후 레플릿 주소가 기본
 
 const C = {
   FREE_PDF_URL_DEFAULT: SITE + "/ebook.html",   // 무료 E-BOOK(웹 원고)
