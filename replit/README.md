@@ -70,7 +70,8 @@ Apps Script 스크립트 속성 그대로:
 |---|---|
 | `DATABASE_URL` | Replit PostgreSQL (자동) |
 | `FT_KEY` | 패스트트랙 열람 열쇠 = 비공개 드라이브 열쇠 파일(`FT_KEY_FILE_ID`)의 **내용** 그대로. 비우면 ftOpen 이 "준비 중" |
-| `COPY_EDIT_KEY` | 랜딩 문구 편집 키 (문구 시트 「설정」!B1 대신) |
+| `COPY_SOURCE_URL` | 기존 Apps Script /exec 주소. 넣으면 랜딩 문구를 코치님 구글 시트에서 그대로 읽고 저장함(추천) |
+| `COPY_EDIT_KEY` | COPY_SOURCE_URL 을 안 쓸 때만: 랜딩 문구 편집 키 |
 | `SMTP_URL` | 메일 발송 (예: `smtps://계정:앱비밀번호@smtp.gmail.com:465`). 비우면 메일은 보내지 않고 로그만 |
 | `MAIL_FROM` | 보내는 주소 (비우면 SMTP 계정) |
 | `ADMIN_EMAIL` | 문자 상한 도달 알림 받을 메일 (Apps Script 소유자 메일 대신) |

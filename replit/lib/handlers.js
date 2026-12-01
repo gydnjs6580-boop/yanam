@@ -7,6 +7,7 @@ const { solapi, sendKakao, sendMyLinkSms, ftReadSms, relayPing } = require("./sm
 const { sendMail } = require("./mailer");
 const ft = require("./ft");
 
+const COPY_SRC = () => String(process.env.COPY_SOURCE_URL || "").trim(); // 예: 기존 Apps Script /exec 주소
 const PUBLIC_API = () => (process.env.PUBLIC_URL || SITE).replace(/\/$/, "") + "/api"; // 메일 수신 거부 링크용
 
 /* 메일로 E-BOOK 링크 (이메일 신청) */
@@ -64,7 +65,12 @@ async function post(d) {
       return { ok: true, token };
     }
 
-    case "copySave": { // 코치님 편집 모드(free.html?edit=키) 저장. 시트 「설정」!B1 대신 Secrets 의 COPY_EDIT_KEY
+    case "copySave": { // 코치님 편집 모드(free.html?edit=키) 저장. COPY_SOURCE_URL 이 있으면 기존 Apps Script(문구 시트)로 그대로 넘김
+      if (COPY_SRC()) {
+        const r = await fetch(COPY_SRC(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ kind: "copySave", key: s(d.key, 40), copy: d.copy || {} }), redirect: "follow" });
+        memCache.remove("copy_free");
+        try { return JSON.parse(await r.text()); } catch (e) { return { ok: false, error: "저장 실패. 잠시 후 다시 해 주세요." }; }
+      }
       const key = String(prop("COPY_EDIT_KEY")).trim();
       if (!key || s(d.key, 40) !== key) return { ok: false, error: "편집 권한이 없어요." };
       const copy = d.copy || {};
@@ -211,6 +217,13 @@ async function get(q) {
   if (q.copy === "free") { // 랜딩 문구. 1분 캐시(인스턴스별)
     const hit = memCache.get("copy_free");
     if (hit) return { raw: hit };
+    if (COPY_SRC()) { // 코치님이 고치는 구글 시트를 그대로 쓰기: 기존 Apps Script ?copy=free 응답을 받아 1분 캐시
+      try {
+        const r = await fetch(COPY_SRC() + "?copy=free", { redirect: "follow" });
+        const body = await r.text(); JSON.parse(body);
+        memCache.put("copy_free", body, 60); return { raw: body };
+      } catch (e) { console.error("copy source", e.message); } // 실패하면 아래 DB 문구로
+    }
     const rows = (await pool.query("SELECT key, value FROM landing_copy ORDER BY sort, key")).rows;
     const m = {}; rows.forEach(r => { const k = String(r.key || "").trim(), v = String(r.value || "").trim(); if (/^[a-z_0-9]+$/.test(k) && v) m[k] = v.slice(0, 400); });
     const body = JSON.stringify({ ok: true, copy: m }); memCache.put("copy_free", body, 60);
