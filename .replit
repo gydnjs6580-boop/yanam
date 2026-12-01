@@ -1,0 +1,15 @@
+# 앱 코드는 replit/ 폴더, 정적 페이지(HTML·이미지·ft/*.bin)는 저장소 루트에서 바로 서빙한다.
+modules = ["nodejs-20", "postgresql-16"]
+run = "cd replit && npm start"
+
+[nix]
+channel = "stable-24_05"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[deployment]
+deploymentTarget = "autoscale"
+build = ["sh", "-c", "cd replit && (npm ci --omit=dev || npm install --omit=dev)"]
+run = ["sh", "-c", "cd replit && npm start"]

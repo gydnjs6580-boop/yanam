@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* 옛 주소(github.io) → 레플릿 새 주소로 이동 (?src 등 유지) */if(location.hostname.endsWith("github.io")){location.replace("https://yanam-man.replit.app"+location.pathname.replace(/^\/yanam/,"")+location.search+location.hash)}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -633,7 +634,7 @@
 </main>
 <footer>© 2026 야심한 남자. 무단 복제·배포 금지.<br>라이프빌드업 · 대표 이원준</footer>
 <script>
-const ENDPOINT = "https://script.google.com/macros/s/AKfycbyDikW7vC9o-0FAMhvntntr0zPU2HVy_aYtXc7LqE_jA26Kvat0uEQg-gNoHl8ecbMK/exec";
+const ENDPOINT = "/api";
 const vid = new URLSearchParams(location.search).get("id") || "";
 function track(type, target) { try { navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify({ kind: "event", type, target, src: "ebook", vid })], { type: "text/plain" })); } catch (e) {} }
 track("view", "ebook");
