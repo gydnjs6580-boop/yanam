@@ -41,7 +41,7 @@
 
 ## Replit 설정
 
-1. Replit 에서 GitHub 저장소를 가져오기(Import) → `replit/.replit` 을 저장소 **루트**로 복사 (`cp replit/.replit .replit`).
+1. Replit 에서 GitHub 저장소를 가져오기(Import) → `.replit` 을 저장소 **루트**로 복사 (`cp .replit .replit`).
 2. 왼쪽 **Database(PostgreSQL)** 추가 → `DATABASE_URL` 이 Secrets 에 자동으로 들어감.
 3. **Secrets** 에 아래 값 넣기 (코드에 쓰지 말 것).
 4. **Run** 으로 확인 → **Deploy > Autoscale** 로 배포.
