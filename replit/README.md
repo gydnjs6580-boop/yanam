@@ -23,7 +23,7 @@
 | `scripts/import-sheet.js` | 시트 탭 CSV → DB |
 | `scripts/cutover-endpoint.sh` | 컷오버 때 HTML 의 ENDPOINT 를 `/api` 로 바꾸는 스크립트 (아직 실행 안 함) |
 | `scripts/round-alerts.js` | 회차 알림(현재 사용 안 함) |
-| `.replit` | Replit 설정 — **저장소 루트로 복사해서 사용** |
+| `../.replit` | Replit 설정 (저장소 루트에 있음) |
 
 ## 시트 탭 ↔ 표
 
@@ -41,7 +41,7 @@
 
 ## Replit 설정
 
-1. Replit 에서 GitHub 저장소를 가져오기(Import) → `.replit` 을 저장소 **루트**로 복사 (`cp .replit .replit`).
+1. Replit 에서 GitHub 저장소를 가져오기(Import) (`.replit` 은 이미 저장소 루트에 있음).
 2. 왼쪽 **Database(PostgreSQL)** 추가 → `DATABASE_URL` 이 Secrets 에 자동으로 들어감.
 3. **Secrets** 에 아래 값 넣기 (코드에 쓰지 말 것).
 4. **Run** 으로 확인 → **Deploy > Autoscale** 로 배포.
