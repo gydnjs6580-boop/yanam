@@ -18,6 +18,10 @@ const C = {
   TOSS_PRICE: 99000,
   TOSS_API: "https://api.tosspayments.com/v1/payments/",
 
+  // 새 랜딩(free-new.html·ft-new.html, 12/4)
+  V2_MARKETING_REQUIRED: true,                  // true: 광고 수신 동의를 해야 신청 진행(12/4 효원님 결정). false 로 바꾸면 선택 동의. free-new.html 의 같은 이름 값도 함께 바꿀 것
+  FT_NEW_URL: SITE + "/ft-new.html",
+
   FT_MAX_DEVICES: 3,
   FT_TOKEN_DAYS: 90,
 

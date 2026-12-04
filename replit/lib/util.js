@@ -17,5 +17,6 @@ function kst(d = new Date(), fmt = "yyyy-MM-dd HH:mm:ss") {
     .replace("HH", p(t.getUTCHours())).replace("mm", p(t.getUTCMinutes())).replace("ss", p(t.getUTCSeconds()));
 }
 const KST = () => kst();
+const addQ = (u, q) => String(u) + (String(u).indexOf("?") >= 0 ? "&" : "?") + q; // 주소 뒤에 ?src= 붙이기
 
-module.exports = { s, phoneOk, EMAIL_RE, uuid, mask, maskMail, code6, kst, KST };
+module.exports = { s, phoneOk, EMAIL_RE, uuid, mask, maskMail, code6, kst, KST, addQ };
