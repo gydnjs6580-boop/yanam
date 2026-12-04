@@ -69,6 +69,8 @@ input.in:focus { outline:2px solid var(--gold); border-color:transparent; }
 footer { padding:28px 0 60px; color:#7d818a; font-size:12px; line-height:1.8; }
 footer a { color:#9a9ea7; }
 .hide { display:none !important; }
+.cover{display:block;width:100%;max-width:300px;height:auto;margin:18px auto 4px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.page.img img{display:block;width:100%;height:auto;border-radius:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -80,8 +82,11 @@ footer a { color:#9a9ea7; }
     <h1 id="h1">유튜브만 몇 년째 보고 있는 당신에게</h1>
     <p class="lead" id="sub">연애 정보는 넘쳐나는데, 왜 실제 여자 관계는 그대로일까요? 무엇부터 바꿔야 하는지 적은 무료 전자책입니다.</p>
     <!-- 분량을 가볍게, 부담이 눈에 띄지 않게 [P5-08-c7][P5-08-c6]. 수치는 실제 값만 [P3-08-r2-c1] -->
+    <!-- 자료 표지(실제 전자책 첫 화면). 장식 스톡 대신 내용과 관련된 실제 이미지 [P2-02-c7][P2-03-c8]. 읽는 시간은 실제 분량(약 3만 자) 기준 [P5-08-c7] -->
+    <img class="cover" src="reviews/new-free-cover.jpg" width="390" height="296" alt="무료 전자책 표지: 나는 나고, 여자는 따라오는 것이다 (야심한 남자 · 2026년 개정판)">
     <div class="chips">
       <span class="chip">6개 장 · 실제 사례 4개</span>
+      <span class="chip">약 50분 · 장별로 나눠 읽기</span>
       <span class="chip">웹에서 바로 읽기</span>
       <span class="chip">이어 읽기 가능</span>
     </div>
@@ -111,19 +116,8 @@ footer a { color:#9a9ea7; }
     <h2>본문 일부를 그대로 옮겼어요</h2>
     <p class="muted">읽고 끝나는 책이 아니라, 내일 바로 해 보는 책이에요.</p>
     <!-- 받기만 해서는 다음 구매가 늘지 않았다 → '해 보는 작은 행동'이 있는 자료임을 보여 준다 [P7-04-c2][P1-01-c2] -->
-    <div class="page"><span class="tag">03장 중에서</span>
-      <p>당신이 여자를 만나는 시간을 한번 생각해 보라. 일주일에 소개팅을 두 번 한다고 해도 기껏해야 4~6시간이다. 그런데 일주일은 168시간이다.</p>
-      <p>당신은 나머지 160시간 이상을 기존의 당신대로 살아가면서, 고작 몇 시간 동안 완전히 다른 사람이 되려고 한다.</p>
-    </div>
-    <div class="page"><span class="tag">03장 중에서</span>
-      <h3>내일은 딱 세 가지만 해봐라.</h3>
-      <ol>
-        <li>점심 메뉴를 정할 때 당신이 먹고 싶은 메뉴를 먼저 이야기해라.</li>
-        <li>사람들과 대화할 때 머릿속에 떠오른 생각을 한 번 더 말해라.</li>
-        <li>누군가에게 고마웠다면 그 자리에서 고맙다고 이야기해라.</li>
-      </ol>
-      <p>특별한 시간을 낼 필요도 없다. 이게 <span class="em">당신이 오늘부터 할 수 있는 일상적이지만 혁명적인 변화</span>다.</p>
-    </div>
+    <div class="page img"><span class="tag">03장 중에서 · 실제 페이지</span><img src="reviews/new-free-p1.jpg" width="390" height="521" loading="lazy" alt="03장 본문: 당신이 여자를 만나는 시간을 한번 생각해 보라. 일주일에 소개팅을 두 번 한다고 해도 기껏해야 4~6시간이다. 그런데 일주일은 168시간이다. 당신은 나머지 160시간 이상을 기존의 당신대로 살아가면서, 고작 몇 시간 동안 완전히 다른 사람이 되려고 한다."></div>
+    <div class="page img"><span class="tag">03장 중에서 · 실제 페이지</span><img src="reviews/new-free-p2.jpg" width="390" height="436" loading="lazy" alt="03장 본문: 내일은 딱 세 가지만 해봐라. 1. 점심 메뉴를 정할 때 당신이 먹고 싶은 메뉴를 먼저 이야기해라. 2. 사람들과 대화할 때 머릿속에 떠오른 생각을 한 번 더 말해라. 3. 누군가에게 고마웠다면 그 자리에서 고맙다고 이야기해라. 이게 당신이 오늘부터 할 수 있는 일상적이지만 혁명적인 변화다."></div>
   </div>
 </section>
 
