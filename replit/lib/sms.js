@@ -3,13 +3,13 @@
 const crypto = require("crypto");
 const { C, prop, TEST } = require("./config");
 const { pool, memCache } = require("./db");
-const { kst, uuid } = require("./util");
+const { kst, uuid, addQ } = require("./util");
 const { sendMail } = require("./mailer");
 
 /* 문자 폭탄 대비 하루 총 발송 상한. buyer=true(구매자 문자)는 무료 신청 상한과 상관없이 보냄 */
 async function smsQuota(buyer) {
   const max = +(prop("SMS_DAILY_MAX") || 300), k = "sms_" + kst(new Date(), "yyyyMMdd");
-  const freeMax = +(prop("SMS_FREE_MAX") || 380); // 솔라피 일일 한도 안에서 구매자 몫을 남겨 둠
+  const freeMax = +(prop("SMS_FREE_MAX") || 250); // 솔라피 일일 한도 안에서 구매자 몫을 남겨 둠
   const limit = buyer ? max : Math.min(max, freeMax);
   // 한 문장으로 "상한 미만이면 +1" (인스턴스가 여러 개여도 정확)
   const r = await pool.query(
@@ -64,8 +64,15 @@ async function sendMyLinkSms(phone, id) {
   return r.ok ? "링크 문자 발송" : (r.quota ? "링크 문자 상한" : "링크 문자 실패: " + r.error);
 }
 
+/* 새 무료 랜딩(free-new.html) 신청 완료 문자: 무료 전자책 바로 열기 링크 1개(정보성) */
+async function sendEbookSms(phone) {
+  if (TEST()) return "전자책 문자(테스트 모드)";
+  const r = await solapi({ to: phone, from: prop("SMS_FROM"), text: "[야심한남자] 신청하신 무료 전자책입니다.\n\n바로 읽기: " + addQ(prop("FREE_PDF_URL"), "src=sms") + "\n\n이 문자를 보관해 두면 언제든 다시 읽을 수 있어요.\n\n광고성 정보 수신 동의 " + kst(new Date(), "yyyy.MM.dd") + " 처리(라이프빌드업). 수신거부: 010-5410-7771로 '거부' 문자" });
+  return r.ok ? "전자책 문자 발송" : (r.quota ? "전자책 문자 상한" : "전자책 문자 실패: " + r.error);
+}
+
 /* 구매 감사 + 읽기 링크 문자 (페이앱·토스 공용) */
-const ftReadSms = ph => solapi({ to: ph, from: prop("SMS_FROM"), text: "[야심한남자] 패스트트랙 구매 감사합니다.\n\n바로 읽기: " + C.FT_READ_URL + "\n\n이 문자를 보관해 두면 언제든 이어서 읽을 수 있어요." }, true);
+const ftReadSms = ph => solapi({ to: ph, from: prop("SMS_FROM"), text: "[야심한남자] 패스트트랙 구매 감사합니다.\n\n바로 읽기: " + C.FT_READ_URL + "\n\n이 문자를 보관해 두면 언제든 이어서 읽을 수 있어요.\n\n환불: 결제 7일 안 열람 전 전액 환불, 열람 시작 후 철회 제한, 내용이 안내와 다르면 3개월 안 환불. 전문 https://yanam-man.replit.app/policy.html" }, true);
 
 async function relayPing() {
   const relay = prop("SMS_RELAY").replace(/\/$/, ""), t0 = Date.now();
@@ -75,4 +82,4 @@ async function relayPing() {
   return { ok: true, relaySet: !!relay, relay: st, ms: Date.now() - t0 };
 }
 
-module.exports = { solapi, sendKakao, sendMyLinkSms, ftReadSms, relayPing };
+module.exports = { solapi, sendKakao, sendMyLinkSms, sendEbookSms, ftReadSms, relayPing };

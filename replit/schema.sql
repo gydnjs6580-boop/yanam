@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS leads (
   quiz            text NOT NULL DEFAULT '',           -- 진단
   round_log       text NOT NULL DEFAULT ''            -- L열(회차 알림 기록, roundAlerts)
 );
+-- 12/4 새 랜딩: 어느 페이지에서 신청했는지, 유입 꼬리표 전체(utm_*)
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS page text NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm  text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS leads_phone_idx ON leads (phone) WHERE phone <> '';
 CREATE INDEX IF NOT EXISTS leads_email_idx ON leads (email) WHERE email <> '';
 CREATE INDEX IF NOT EXISTS leads_lead_id_idx ON leads (lead_id) WHERE lead_id <> '';

@@ -2,8 +2,11 @@
 const { C, prop, TEST, SITE } = require("./config");
 const { pool, withLock, cache, memCache } = require("./db");
 const buffer = require("./buffer");
-const { s, phoneOk, EMAIL_RE, uuid, kst, KST } = require("./util");
-const { solapi, sendKakao, sendMyLinkSms, ftReadSms, relayPing } = require("./sms");
+const { s, phoneOk, EMAIL_RE, uuid, kst, KST, addQ } = require("./util");
+const { solapi, sendKakao, sendMyLinkSms, sendEbookSms, ftReadSms, relayPing } = require("./sms");
+
+/* 유입 꼬리표(utm_*) 묶음 → "source=..&medium=..&campaign=..&content=..&v=.." (소문자, 200자) */
+const utmStr = u => { if (!u || typeof u !== "object") return ""; return ["source", "medium", "campaign", "content", "v"].map(k => u[k] ? k + "=" + s(String(u[k]).toLowerCase(), 60) : "").filter(Boolean).join("&").slice(0, 200); };
 const { sendMail } = require("./mailer");
 const ft = require("./ft");
 const { mirror } = require("./mirror");
@@ -39,13 +42,12 @@ async function post(d) {
       await cache.put(cntKey, cnt + 1, 600); if (d.vid) await cache.put(vKey, vCnt + 1, 21600);
       // 이미 신청한 번호면 인증번호도 보내지 않음
       const dup = (await pool.query("SELECT 1 FROM leads WHERE phone = $1 LIMIT 1", [p])).rows.length > 0;
-      if (dup) return { ok: false, dup: true, error: "이미 등록된 회원입니다." };
+      if (dup) return { ok: false, dup: true, error: "이미 등록된 회원입니다.", pdf: d.flow === "v2" ? addQ(prop("FREE_PDF_URL"), "src=lp_dup") : undefined };
       const code = TEST() ? "000000" : String(Math.floor(100000 + Math.random() * 900000));
       await cache.put("code_" + p, code, 300);
       if (!TEST()) {
         const r = await solapi({ to: p, from: prop("SMS_FROM"), text: "[야심한 남자] 인증번호 " + code + " (5분 안에 입력해 주세요)" });
-        if (r.quota) return { ok: false, skip: true }; // 오늘 상한 도달 → 인증 없이 신청만
-        if (!r.ok) return { ok: false, skip: true };   // 솔라피 장애여도 신청은 막지 않음
+        if (!r.ok) { await cache.put("skip_" + p, "1", 1800); return { ok: false, skip: true }; } // 상한·솔라피 장애: 이 번호는 30분간 인증 없이 신청 허용
       }
       return { ok: true };
     }
@@ -94,10 +96,13 @@ async function post(d) {
       } else if (d.phone) { // 문자 인증 없이 신청
         phone = s(d.phone, 11);
         if (!phoneOk(phone)) return { ok: false, error: "휴대전화 번호를 확인해 주세요." };
+        if (d.flow === "v2" && !(await cache.get("skip_" + phone))) return { ok: false, error: "휴대전화 인증을 다시 해 주세요." }; // 서버가 건너뛰기를 허용한 번호만
       } else if (!EMAIL_RE.test(email)) {
         return { ok: false, error: "invalid" };
       }
       if (!d.agreePrivacy) return { ok: false, error: "필수 동의가 필요합니다." };
+      const V2 = d.flow === "v2";
+      if (V2 && C.V2_MARKETING_REQUIRED && !d.agreeMarketing) return { ok: false, error: "필수 동의가 필요합니다." };
 
       return withLock(async db => {
         const hit = (await db.query("SELECT lead_id FROM leads WHERE ($1 <> '' AND phone = $1) OR ($2 <> '' AND email = $2) ORDER BY id LIMIT 1", [phone, email])).rows[0];
@@ -106,17 +111,23 @@ async function post(d) {
         const id = hit && hit.lead_id && (d.token || !phone) ? String(hit.lead_id) : uuid().slice(0, 12); // 인증 안 된 번호로 남의 전용 페이지를 받아 가지 못하게
         let result = "중복(재발송 안 함)";
         const res = [];
-        if (!dup) {
-          if (phone) res.push(await sendKakao(phone, name));
-          if (email) res.push(await sendLeadMail(email, name, id));
+        let smsSent = false;
+        if (V2) { // 새 무료 랜딩(free-new.html): 문자 1통(무료 전자책 링크)만
+          if (!dup && phone && d.token) { const x = await sendEbookSms(phone); res.push(x); smsSent = / 발송|테스트/.test(x); }
+        } else {
+          if (!dup) {
+            if (phone) res.push(await sendKakao(phone, name));
+            if (email) res.push(await sendLeadMail(email, name, id));
+          }
+          if (phone && d.token) res.push(await sendMyLinkSms(phone, id));
         }
-        if (phone && d.token) res.push(await sendMyLinkSms(phone, id));
         if (res.length) result = (dup ? "중복 / " : "") + res.join(" / ");
-        await db.query("INSERT INTO leads (created_at, name, phone, email, agree_privacy, agree_marketing, src, vid, send_result, lead_id, quiz) VALUES ($1,$2,$3,$4,'Y',$5,$6,$7,$8,$9,$10)",
-          [now, name, phone, email, d.agreeMarketing ? "Y" : "N", s(d.src, 60), s(d.vid, 20), result, id, s(d.quiz, 800)]);
+        await db.query("INSERT INTO leads (created_at, name, phone, email, agree_privacy, agree_marketing, src, vid, send_result, lead_id, quiz, page, utm) VALUES ($1,$2,$3,$4,'Y',$5,$6,$7,$8,$9,$10,$11,$12)",
+          [now, name, phone, email, d.agreeMarketing ? (phone && !d.token ? "미인증" : "Y") : "N", s(d.src, 60), s(d.vid, 20), result, id, s(d.quiz, 800), V2 ? "free-new" : s(d.page, 20), utmStr(d.utm)]);
         mirror("leads", [{ at: now, name, phone, email, mk: !!d.agreeMarketing, src: s(d.src, 60), vid: s(d.vid, 20), result, id, quiz: s(d.quiz, 800) }]); // 기다리지 않음(신청 응답을 늦추지 않게)
         const token = uuid();
         if (phone) await cache.put("tok_" + token, phone, 1800, db);
+        if (V2) return { ok: true, dup, sms: smsSent, pdf: addQ(prop("FREE_PDF_URL"), "src=lp_done") };
         return { ok: true, dup, token, id, my: C.MY_PAGE + "?id=" + id, pdf: prop("FREE_PDF_URL"), fasttrack: C.FASTTRACK_URL };
       });
     }
